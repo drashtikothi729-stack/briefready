@@ -1,0 +1,230 @@
+{
+  "version": "1.0.0",
+  "thresholds": {
+    "ready": 80,
+    "needsWork": 50
+  },
+  "rules": [
+    {
+      "id": "has-objective",
+      "category": "Goal",
+      "title": "Clear objective stated",
+      "severity": "critical",
+      "weight": 15,
+      "type": "keywords_any",
+      "description": "Explains why the project exists and what outcome it aims to achieve.",
+      "fix": "Add a one-sentence goal stating what should change after launch.",
+      "example": "Objective: Increase trial-to-paid conversion by 15% in Q2.",
+      "keywords": [
+        "objective",
+        "goal",
+        "aim",
+        "purpose",
+        "increase",
+        "launch",
+        "grow",
+        "improve",
+        "reduce",
+        "drive"
+      ]
+    },
+    {
+      "id": "has-audience",
+      "category": "Audience",
+      "title": "Target audience defined",
+      "severity": "critical",
+      "weight": 15,
+      "type": "keywords_any",
+      "description": "Identifies who this work is built for.",
+      "fix": "Specify your primary user segment, role, or demographic.",
+      "example": "Target Audience: Startup founders managing teams of 10–50 users.",
+      "keywords": [
+        "target audience",
+        "audience",
+        "users",
+        "customers",
+        "persona",
+        "demographic",
+        "age",
+        "b2b",
+        "b2c",
+        "gen z",
+        "millennials",
+        "segment"
+      ]
+    },
+    {
+      "id": "has-deliverables",
+      "category": "Scope",
+      "title": "Deliverables listed",
+      "severity": "critical",
+      "weight": 15,
+      "type": "keywords_any",
+      "description": "Spells out the exact outputs expected from the team.",
+      "fix": "List each concrete asset, screen, document, or feature in scope.",
+      "example": "Deliverables: Landing page, 3 onboarding screens, and demo video.",
+      "keywords": [
+        "deliverable",
+        "deliverables",
+        "scope",
+        "assets",
+        "output",
+        "feature",
+        "prototype",
+        "website",
+        "app",
+        "video",
+        "deck",
+        "landing page",
+        "campaign",
+        "posts",
+        "screens"
+      ]
+    },
+    {
+      "id": "has-timeline",
+      "category": "Schedule",
+      "title": "Timeline or deadline included",
+      "severity": "critical",
+      "weight": 12,
+      "type": "regex_any",
+      "description": "Gives a clear due date, milestone, or timeframe.",
+      "fix": "Add concrete dates for drafts, reviews, and final launch.",
+      "example": "Timeline: First draft due March 15; launch date April 20.",
+      "patterns": [
+        "\\b(deadline|due date|timeline|launch date|milestone|sprint|q[1-4]\\s*20\\d{2})\\b",
+        "\\b\\d{1,2}[/-]\\d{1,2}([/-]\\d{2,4})?\\b",
+        "\\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\s+\\d{1,2}\\b",
+        "\\b(in|within)\\s+\\d+\\s+(day|days|week|weeks|month|months)\\b"
+      ]
+    },
+    {
+      "id": "has-metrics",
+      "category": "Success Metrics",
+      "title": "Success metrics defined",
+      "severity": "warning",
+      "weight": 12,
+      "type": "regex_any",
+      "description": "Describes how you will measure whether the project worked.",
+      "fix": "Include at least one measurable KPI or target percentage.",
+      "example": "Success Metrics: 20% conversion rate and 30% weekly retention.",
+      "patterns": [
+        "\\b(kpi|kpis|metric|metrics|measure|success criteria|conversion|ctr|roi|engagement|retention|revenue|signups|downloads|clicks|sales)\\b",
+        "\\b\\d+(\\.\\d+)?%"
+      ]
+    },
+    {
+      "id": "has-budget",
+      "category": "Budget",
+      "title": "Budget or cost limit noted",
+      "severity": "warning",
+      "weight": 8,
+      "type": "regex_any",
+      "description": "Sets spending boundaries before planning begins.",
+      "fix": "State a budget cap or confirm the estimated cost range.",
+      "example": "Budget: $10,000 total cap (or ₹50,000 max spend).",
+      "patterns": [
+        "\\b(budget|cost|spend|cap|funding|allocation|estimate|fee)\\b",
+        "(?:\\$|€|£|₹|\\b(?:rs\\.?|inr|usd))\\s?\\d[\\d,]*"
+      ]
+    },
+    {
+      "id": "has-constraints",
+      "category": "Constraints",
+      "title": "Constraints or guardrails mentioned",
+      "severity": "info",
+      "weight": 6,
+      "type": "keywords_any",
+      "description": "Calls out technical, brand, legal, or out-of-scope boundaries.",
+      "fix": "Add platform limits, brand guidelines, accessibility targets, or out-of-scope notes.",
+      "example": "Constraints: WCAG AA compliant; out of scope: native mobile apps.",
+      "keywords": [
+        "constraint",
+        "constraints",
+        "limitation",
+        "limitations",
+        "must not",
+        "out of scope",
+        "compliance",
+        "legal",
+        "brand guideline",
+        "brand guidelines",
+        "accessibility",
+        "wcag",
+        "platform",
+        "ios",
+        "android",
+        "mobile",
+        "web",
+        "tone",
+        "voice"
+      ]
+    },
+    {
+      "id": "has-owner",
+      "category": "Ownership",
+      "title": "Owner or approver named",
+      "severity": "info",
+      "weight": 5,
+      "type": "keywords_any",
+      "description": "Clarifies who leads the work and who signs off.",
+      "fix": "Name the project lead and final decision maker.",
+      "example": "Owner: Priya Sharma (lead); Final approver: Arjun Patel.",
+      "keywords": [
+        "owner",
+        "lead",
+        "approver",
+        "stakeholder",
+        "stakeholders",
+        "decision maker",
+        "contact",
+        "point of contact",
+        "poc",
+        "manager",
+        "reviewed by",
+        "approved by",
+        "assigned"
+      ]
+    },
+    {
+      "id": "sufficient-length",
+      "category": "Clarity",
+      "title": "Adequate context length",
+      "severity": "warning",
+      "weight": 6,
+      "type": "min_words",
+      "value": 40,
+      "description": "Ensures there is enough context for someone to start without guessing.",
+      "fix": "Expand short bullets with brief context so the brief reaches at least 40 words.",
+      "example": "Add a sentence explaining current pain points and key assumptions."
+    },
+    {
+      "id": "no-vague-terms",
+      "category": "Clarity",
+      "title": "Free of vague filler language",
+      "severity": "warning",
+      "weight": 6,
+      "type": "avoid_phrases",
+      "maxAllowed": 0,
+      "description": "Flags placeholders like TBD, ASAP, or subjective buzzwords.",
+      "fix": "Replace vague terms with specific numbers, dates, or observable outcomes.",
+      "example": "Swap 'make it pop' with 'use high-contrast CTAs matching our palette'.",
+      "phrases": [
+        "asap",
+        "tbd",
+        "tba",
+        "etc.",
+        "something cool",
+        "make it pop",
+        "viral",
+        "soon",
+        "maybe",
+        "kind of",
+        "sort of",
+        "whatever works",
+        "normal stuff",
+        "figure it out"
+      ]
+    }
+  ]
+}
