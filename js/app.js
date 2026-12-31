@@ -1,60 +1,72 @@
 (() => {
   'use strict';
 
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 54;
-  const STARTER_TEMPLATE = [
-    'Objective: ',
-    'Target Audience: ',
-    'Deliverables: ',
-    'Timeline: ',
-    'Success Metrics: ',
-    'Budget: ',
-    'Constraints: ',
-    'Owner & Stakeholders: '
-  ].join('\n\n');
+  const DRAFTS_STORAGE_KEY = 'briefready_drafts_v1';
+  const MAX_DRAFTS = 20;
+
+  const STATUS_ICONS = {
+    confirmed: '✓',
+    unclear: '▲',
+    missing: '■'
+  };
+
+  const HIGHLIGHT_CLASSES = {
+    vague: 'hl-vague',
+    critical: 'hl-critical',
+    confirmed: 'hl-confirmed'
+  };
 
   const state = {
     rulesConfig: null,
     samples: [],
-    lastAnalysis: null,
-    filter: 'all',
+    currentBrief: null,
+    activeSampleId: null,
+    drafts: [],
     debounceTimer: null,
     toastTimer: null
   };
 
   const els = {
-    errorBanner: document.getElementById('error-banner'),
-    rulesVersion: document.getElementById('rules-version'),
+    howItWorksBtn: document.getElementById('how-it-works-btn'),
     sampleButtons: document.getElementById('sample-buttons'),
-    insertTemplateBtn: document.getElementById('insert-template-btn'),
     clearBtn: document.getElementById('clear-btn'),
-    briefInput: document.getElementById('brief-input'),
-    wordCount: document.getElementById('word-count'),
-    readTime: document.getElementById('read-time'),
-    liveCheckToggle: document.getElementById('live-check-toggle'),
-    analyzeBtn: document.getElementById('analyze-btn'),
-    scoreCard: document.getElementById('score-card'),
-    scoreRingProgress: document.getElementById('score-ring-progress'),
-    scoreValue: document.getElementById('score-value'),
-    statusBadge: document.getElementById('status-badge'),
-    summaryText: document.getElementById('summary-text'),
-    statPassed: document.getElementById('stat-passed'),
-    statFailed: document.getElementById('stat-failed'),
-    statCritical: document.getElementById('stat-critical'),
-    filterGroup: document.getElementById('filter-group'),
-    resultsList: document.getElementById('results-list'),
-    copyReportBtn: document.getElementById('copy-report-btn'),
-    downloadReportBtn: document.getElementById('download-report-btn'),
+    openDraftsBtn: document.getElementById('open-drafts-btn'),
+    draftsCount: document.getElementById('drafts-count'),
+    noticeBanner: document.getElementById('notice-banner'),
+    printTimestamp: document.getElementById('print-timestamp'),
+    highlightBackdrop: document.getElementById('highlight-backdrop'),
+    chatInput: document.getElementById('chat-input'),
+    diagChips: document.getElementById('diag-chips'),
+    followupOutput: document.getElementById('followup-output'),
+    copyFollowupBtn: document.getElementById('copy-followup-btn'),
+    sumConfirmed: document.getElementById('sum-confirmed'),
+    sumUnclear: document.getElementById('sum-unclear'),
+    sumMissing: document.getElementById('sum-missing'),
+    briefSections: document.getElementById('brief-sections'),
+    checklistWrap: document.getElementById('checklist-wrap'),
+    briefChecklist: document.getElementById('brief-checklist'),
+    copyMarkdownBtn: document.getElementById('copy-markdown-btn'),
+    exportPdfBtn: document.getElementById('export-pdf-btn'),
+    saveDraftBtn: document.getElementById('save-draft-btn'),
+    howItWorksModal: document.getElementById('how-it-works-modal'),
+    closeHowModalBtn: document.getElementById('close-how-modal-btn'),
+    draftsModal: document.getElementById('drafts-modal'),
+    closeDraftsModalBtn: document.getElementById('close-drafts-modal-btn'),
+    draftsList: document.getElementById('drafts-list'),
     toast: document.getElementById('toast')
   };
 
-  function escapeHtml(str) {
-    return String(str)
+  function escapeHtml(value) {
+    return String(value ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+  }
+
+  function safeStatus(status) {
+    return Object.prototype.hasOwnProperty.call(STATUS_ICONS, status) ? status : 'unclear';
   }
 
   function showToast(message) {
@@ -63,19 +75,194 @@
     clearTimeout(state.toastTimer);
     state.toastTimer = setTimeout(() => {
       els.toast.classList.remove('is-visible');
-    }, 2200);
+    }, 2300);
   }
 
-  function showError(message) {
-    els.errorBanner.textContent = message;
-    els.errorBanner.hidden = false;
+  function showNotice(message, isError = false) {
+    els.noticeBanner.textContent = message;
+    els.noticeBanner.classList.toggle('is-error', isError);
+    els.noticeBanner.hidden = false;
   }
 
-  function updateInputMeta(text) {
-    const words = window.BriefEngine.countWords(text);
-    const seconds = window.BriefEngine.estimateReadTimeSeconds(words);
-    els.wordCount.textContent = `${words} ${words === 1 ? 'word' : 'words'}`;
-    els.readTime.textContent = `${seconds}s read`;
+  function clearNotice() {
+    els.noticeBanner.hidden = true;
+    els.noticeBanner.textContent = '';
+    els.noticeBanner.classList.remove('is-error');
+  }
+
+  function syncHighlightScroll() {
+    els.highlightBackdrop.scrollTop = els.chatInput.scrollTop;
+    els.highlightBackdrop.scrollLeft = els.chatInput.scrollLeft;
+  }
+
+  function renderHighlights(text, spans) {
+    if (!text) {
+      els.highlightBackdrop.innerHTML = '';
+      return;
+    }
+
+    const sorted = Array.isArray(spans)
+      ? [...spans]
+          .filter((s) => s && Number.isFinite(s.start) && Number.isFinite(s.end) && s.end > s.start)
+          .sort((a, b) => a.start - b.start || b.end - a.end)
+      : [];
+
+    let cursor = 0;
+    let html = '';
+
+    for (const span of sorted) {
+      const start = Math.max(0, Math.min(text.length, span.start));
+      const end = Math.max(start, Math.min(text.length, span.end));
+      if (start < cursor || end <= start) continue;
+
+      const cls = HIGHLIGHT_CLASSES[span.kind];
+      if (!cls) continue;
+
+      if (start > cursor) {
+        html += escapeHtml(text.slice(cursor, start));
+      }
+      html += `<mark class="${cls}">${escapeHtml(text.slice(start, end))}</mark>`;
+      cursor = end;
+    }
+
+    if (cursor < text.length) {
+      html += escapeHtml(text.slice(cursor));
+    }
+
+    if (text.endsWith('\n')) {
+      html += '\n';
+    }
+
+    els.highlightBackdrop.innerHTML = html;
+    syncHighlightScroll();
+  }
+
+  function renderDiagnostics(diagnostics) {
+    const chips = diagnostics && Array.isArray(diagnostics.chips) ? diagnostics.chips : [];
+    if (chips.length === 0) {
+      els.diagChips.innerHTML = '<span class="pill pill-muted">Waiting for input…</span>';
+      return;
+    }
+
+    els.diagChips.innerHTML = chips
+      .map((chip) => {
+        const kind = safeStatus(chip.kind);
+        const pillClass =
+          kind === 'confirmed'
+            ? 'pill-confirmed'
+            : kind === 'missing'
+              ? 'pill-missing'
+              : 'pill-unclear';
+        const icon = STATUS_ICONS[kind];
+        return `<span class="pill ${pillClass}"><span aria-hidden="true">${icon}</span> ${escapeHtml(chip.label)}</span>`;
+      })
+      .join('');
+  }
+
+  function renderSummary(summary) {
+    els.sumConfirmed.textContent = String(summary ? summary.confirmed : 0);
+    els.sumUnclear.textContent = String(summary ? summary.unclear : 0);
+    els.sumMissing.textContent = String(summary ? summary.missing : 0);
+  }
+
+  function renderBriefSections(sections) {
+    if (!Array.isArray(sections) || sections.length === 0) {
+      els.briefSections.innerHTML =
+        '<p class="empty-brief-msg">Click a sample button above or paste a client message to generate a structured, editable project brief.</p>';
+      return;
+    }
+
+    els.briefSections.innerHTML = '';
+
+    sections.forEach((section, index) => {
+      const status = safeStatus(section.status);
+      const icon = STATUS_ICONS[status];
+
+      const card = document.createElement('article');
+      card.className = `brief-section is-${status}`;
+
+      const top = document.createElement('div');
+      top.className = 'section-top';
+
+      const badge = document.createElement('span');
+      badge.className = 'section-badge';
+      badge.innerHTML = `<span aria-hidden="true">${icon}</span> ${escapeHtml(section.badgeLabel || status)}`;
+
+      const title = document.createElement('span');
+      title.className = 'section-title';
+      title.textContent = section.title || 'Section';
+
+      top.appendChild(badge);
+      top.appendChild(title);
+
+      const editor = document.createElement('div');
+      editor.className = 'section-editor';
+      editor.contentEditable = 'true';
+      editor.setAttribute('role', 'textbox');
+      editor.setAttribute('aria-multiline', 'true');
+      editor.setAttribute('aria-label', `Edit ${section.title || 'section'}`);
+      editor.textContent = section.content || '';
+
+      editor.addEventListener('input', () => {
+        if (state.currentBrief && state.currentBrief.sections[index]) {
+          state.currentBrief.sections[index].content = editor.innerText.replace(/\r?\n$/, '');
+        }
+      });
+
+      card.appendChild(top);
+      card.appendChild(editor);
+      els.briefSections.appendChild(card);
+    });
+  }
+
+  function renderChecklist(checklist) {
+    if (!Array.isArray(checklist) || checklist.length === 0) {
+      els.checklistWrap.hidden = true;
+      els.briefChecklist.innerHTML = '';
+      return;
+    }
+
+    els.checklistWrap.hidden = false;
+    els.briefChecklist.innerHTML = '';
+
+    checklist.forEach((item, index) => {
+      const li = document.createElement('li');
+      li.className = `checklist-item${item.done ? ' is-done' : ''}`;
+
+      const checkboxId = `chk-${index}-${String(item.id || 'item').replace(/[^a-zA-Z0-9_-]/g, '')}`;
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.id = checkboxId;
+      checkbox.checked = Boolean(item.done);
+
+      const label = document.createElement('label');
+      label.htmlFor = checkboxId;
+      label.textContent = item.text || '';
+
+      checkbox.addEventListener('change', () => {
+        if (state.currentBrief && state.currentBrief.checklist[index]) {
+          state.currentBrief.checklist[index].done = checkbox.checked;
+        }
+        li.classList.toggle('is-done', checkbox.checked);
+      });
+
+      li.appendChild(checkbox);
+      li.appendChild(label);
+      els.briefChecklist.appendChild(li);
+    });
+  }
+
+  function setActionButtonsEnabled(hasBrief) {
+    els.copyMarkdownBtn.disabled = !hasBrief;
+    els.exportPdfBtn.disabled = !hasBrief;
+    els.saveDraftBtn.disabled = !hasBrief;
+    els.copyFollowupBtn.disabled = els.followupOutput.value.trim().length === 0;
+  }
+
+  function updateSampleActiveState() {
+    els.sampleButtons.querySelectorAll('.sample-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.sampleId === state.activeSampleId);
+    });
   }
 
   function renderSampleButtons() {
@@ -84,216 +271,344 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'sample-btn';
+      btn.dataset.sampleId = sample.id;
       btn.textContent = sample.label;
       btn.addEventListener('click', () => {
-        els.briefInput.value = sample.text;
-        updateInputMeta(sample.text);
+        state.activeSampleId = sample.id;
+        updateSampleActiveState();
+        els.chatInput.value = sample.text || '';
+        els.chatInput.scrollTop = 0;
         runAnalysis();
       });
       els.sampleButtons.appendChild(btn);
     });
   }
 
-  function renderPendingState() {
-    state.lastAnalysis = null;
-    els.scoreCard.className = 'score-card is-pending';
-    els.scoreValue.textContent = '—';
-    els.scoreRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
-    els.statusBadge.textContent = 'Awaiting Brief';
-    els.summaryText.textContent = 'Paste a brief or click a sample to run all readiness checks.';
-    els.statPassed.textContent = '0';
-    els.statFailed.textContent = '0';
-    els.statCritical.textContent = '0';
-    els.copyReportBtn.disabled = true;
-    els.downloadReportBtn.disabled = true;
-
-    const rules = state.rulesConfig ? state.rulesConfig.rules : [];
-    els.resultsList.innerHTML = rules
-      .map(
-        (rule) => `
-        <article class="rule-card is-pending">
-          <div class="rule-top">
-            <div class="rule-title-wrap">
-              <span class="rule-icon" aria-hidden="true">•</span>
-              <span class="rule-title">${escapeHtml(rule.title)}</span>
-              <span class="rule-tag">${escapeHtml(rule.category)}</span>
-              ${
-                rule.severity === 'critical'
-                  ? '<span class="rule-tag sev-critical">Critical</span>'
-                  : ''
-              }
-            </div>
-            <span class="rule-points">0 / ${rule.weight} pts</span>
-          </div>
-          <p class="rule-detail">${escapeHtml(rule.description)}</p>
-        </article>`
-      )
-      .join('');
+  function renderEmptyWorkspace() {
+    state.currentBrief = null;
+    state.activeSampleId = null;
+    updateSampleActiveState();
+    els.highlightBackdrop.innerHTML = '';
+    els.followupOutput.value = '';
+    renderDiagnostics(null);
+    renderSummary(null);
+    renderBriefSections([]);
+    renderChecklist([]);
+    setActionButtonsEnabled(false);
   }
 
-  function renderResultsList(results) {
-    const filtered = results.filter((item) => {
-      if (state.filter === 'failed') return !item.passed;
-      if (state.filter === 'passed') return item.passed;
-      return true;
-    });
+  function applyBriefToView(brief, rawText) {
+    state.currentBrief = {
+      rawInput: rawText,
+      highlights: Array.isArray(brief.highlights) ? brief.highlights.map((h) => ({ ...h })) : [],
+      diagnostics: brief.diagnostics ? { ...brief.diagnostics, chips: [...(brief.diagnostics.chips || [])] } : { chips: [] },
+      summary: brief.summary ? { ...brief.summary } : { confirmed: 0, unclear: 0, missing: 0 },
+      sections: Array.isArray(brief.sections) ? brief.sections.map((s) => ({ ...s })) : [],
+      checklist: Array.isArray(brief.checklist) ? brief.checklist.map((c) => ({ ...c })) : [],
+      followupMessage: brief.followupMessage || ''
+    };
 
-    if (filtered.length === 0) {
-      els.resultsList.innerHTML =
-        state.filter === 'failed'
-          ? '<p class="empty-filter">No issues found—every check passed.</p>'
-          : '<p class="empty-filter">No checks match this filter yet.</p>';
-      return;
-    }
-
-    els.resultsList.innerHTML = filtered
-      .map((item) => {
-        const stateClass = item.passed ? 'is-pass' : 'is-fail';
-        const sevClass = item.severity === 'critical' ? 'sev-critical' : '';
-        const icon = item.passed ? '✓' : '!';
-        const fixBlock = !item.passed
-          ? `
-            <div class="rule-fix">
-              <strong>How to fix:</strong> ${escapeHtml(item.fix)}
-              ${
-                item.example
-                  ? `<span class="rule-example">Example: ${escapeHtml(item.example)}</span>`
-                  : ''
-              }
-            </div>`
-          : '';
-
-        return `
-          <article class="rule-card ${stateClass} ${sevClass}">
-            <div class="rule-top">
-              <div class="rule-title-wrap">
-                <span class="rule-icon" aria-hidden="true">${icon}</span>
-                <span class="rule-title">${escapeHtml(item.title)}</span>
-                <span class="rule-tag">${escapeHtml(item.category)}</span>
-                ${
-                  item.severity === 'critical'
-                    ? '<span class="rule-tag sev-critical">Critical</span>'
-                    : ''
-                }
-              </div>
-              <span class="rule-points">${item.earned} / ${item.weight} pts</span>
-            </div>
-            <p class="rule-detail">${escapeHtml(item.detail)}</p>
-            ${fixBlock}
-          </article>`;
-      })
-      .join('');
+    renderHighlights(rawText, state.currentBrief.highlights);
+    renderDiagnostics(state.currentBrief.diagnostics);
+    renderSummary(state.currentBrief.summary);
+    renderBriefSections(state.currentBrief.sections);
+    renderChecklist(state.currentBrief.checklist);
+    els.followupOutput.value = state.currentBrief.followupMessage;
+    setActionButtonsEnabled(true);
   }
 
   function runAnalysis() {
     if (!state.rulesConfig) return;
-    const text = els.briefInput.value;
-    updateInputMeta(text);
-
-    if (text.trim().length === 0) {
-      renderPendingState();
+    if (!window.BriefEngine || typeof window.BriefEngine.analyze !== 'function') {
+      showNotice('Analysis engine is not loaded yet. Make sure js/engine.js is saved.', true);
       return;
     }
 
-    const analysis = window.BriefEngine.analyze(text, state.rulesConfig);
-    state.lastAnalysis = analysis;
-
-    const offset = RING_CIRCUMFERENCE * (1 - analysis.score / 100);
-    els.scoreCard.className = `score-card is-${analysis.status}`;
-    els.scoreValue.textContent = String(analysis.score);
-    els.scoreRingProgress.style.strokeDashoffset = offset.toFixed(2);
-    els.statusBadge.textContent = analysis.statusLabel;
-    els.summaryText.textContent = analysis.summary;
-    els.statPassed.textContent = String(analysis.passedCount);
-    els.statFailed.textContent = String(analysis.failedCount);
-    els.statCritical.textContent = String(analysis.criticalMissing);
-
-    els.copyReportBtn.disabled = false;
-    els.downloadReportBtn.disabled = false;
-
-    renderResultsList(analysis.results);
-  }
-
-  function handleFilterClick(event) {
-    const btn = event.target.closest('.filter-btn');
-    if (!btn) return;
-
-    state.filter = btn.dataset.filter;
-    els.filterGroup.querySelectorAll('.filter-btn').forEach((el) => {
-      const active = el === btn;
-      el.classList.toggle('is-active', active);
-      el.setAttribute('aria-selected', String(active));
-    });
-
-    if (state.lastAnalysis) {
-      renderResultsList(state.lastAnalysis.results);
+    const rawText = els.chatInput.value;
+    if (!rawText.trim()) {
+      renderEmptyWorkspace();
+      return;
     }
+
+    const analysis = window.BriefEngine.analyze(rawText, state.rulesConfig);
+    applyBriefToView(analysis, rawText);
   }
 
-  async function handleCopyReport() {
-    if (!state.lastAnalysis) return;
-    const report = window.BriefEngine.generateReportText(els.briefInput.value, state.lastAnalysis);
-
+  async function copyText(text, successMsg) {
     try {
-      await navigator.clipboard.writeText(report);
-      showToast('Report copied to clipboard');
+      await navigator.clipboard.writeText(text);
+      showToast(successMsg);
     } catch {
       const temp = document.createElement('textarea');
-      temp.value = report;
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
       document.body.appendChild(temp);
       temp.select();
       document.execCommand('copy');
       temp.remove();
-      showToast('Report copied to clipboard');
+      showToast(successMsg);
     }
   }
 
-  function handleDownloadReport() {
-    if (!state.lastAnalysis) return;
-    const report = window.BriefEngine.generateReportText(els.briefInput.value, state.lastAnalysis);
-    const blob = new Blob([report], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'briefready-report.txt';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-    showToast('Downloaded briefready-report.txt');
+  function handleCopyFollowup() {
+    const message = els.followupOutput.value.trim();
+    if (!message) return;
+    copyText(message, 'Follow-up message copied to clipboard');
+  }
+
+  function handleCopyMarkdown() {
+    if (!state.currentBrief) return;
+    const payload = {
+      ...state.currentBrief,
+      followupMessage: els.followupOutput.value.trim()
+    };
+
+    const markdown =
+      window.BriefEngine && typeof window.BriefEngine.toMarkdown === 'function'
+        ? window.BriefEngine.toMarkdown(payload)
+        : buildFallbackMarkdown(payload);
+
+    copyText(markdown, 'Project brief copied as Markdown');
+  }
+
+  function buildFallbackMarkdown(brief) {
+    const lines = ['# Actionable Project Brief', ''];
+    for (const section of brief.sections || []) {
+      lines.push(`## [${(section.badgeLabel || section.status).toUpperCase()}] ${section.title}`);
+      lines.push(section.content || '');
+      lines.push('');
+    }
+    if (brief.checklist && brief.checklist.length) {
+      lines.push('## Action Checklist');
+      for (const item of brief.checklist) {
+        lines.push(`- [${item.done ? 'x' : ' '}] ${item.text}`);
+      }
+      lines.push('');
+    }
+    return lines.join('\n').trim();
+  }
+
+  function handleExportPdf() {
+    if (!state.currentBrief) return;
+    const formattedDate = new Intl.DateTimeFormat(undefined, {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    }).format(new Date());
+    els.printTimestamp.textContent = `Generated ${formattedDate}`;
+    window.print();
+  }
+
+  /* Local Drafts Storage */
+  function readDraftsFromStorage() {
+    try {
+      const raw = localStorage.getItem(DRAFTS_STORAGE_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function writeDraftsToStorage() {
+    try {
+      localStorage.setItem(DRAFTS_STORAGE_KEY, JSON.stringify(state.drafts));
+      return true;
+    } catch {
+      showToast('Could not save draft in browser storage');
+      return false;
+    }
+  }
+
+  function updateDraftsButton() {
+    const count = state.drafts.length;
+    els.draftsCount.textContent = String(count);
+    els.openDraftsBtn.hidden = count === 0;
+  }
+
+  function makeDraftTitle(rawInput) {
+    const firstLine = String(rawInput || '').trim().split(/\r?\n/)[0] || 'Untitled Brief';
+    return firstLine.length > 44 ? `${firstLine.slice(0, 44).trim()}…` : firstLine;
+  }
+
+  function formatDraftDate(iso) {
+    try {
+      return new Intl.DateTimeFormat(undefined, {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      }).format(new Date(iso));
+    } catch {
+      return '';
+    }
+  }
+
+  function handleSaveDraft() {
+    if (!state.currentBrief) return;
+
+    const draft = {
+      id: `draft-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+      title: makeDraftTitle(els.chatInput.value),
+      savedAt: new Date().toISOString(),
+      rawInput: els.chatInput.value,
+      highlights: state.currentBrief.highlights.map((h) => ({ ...h })),
+      diagnostics: {
+        ...state.currentBrief.diagnostics,
+        chips: [...(state.currentBrief.diagnostics.chips || [])]
+      },
+      summary: { ...state.currentBrief.summary },
+      sections: state.currentBrief.sections.map((s) => ({ ...s })),
+      checklist: state.currentBrief.checklist.map((c) => ({ ...c })),
+      followupMessage: els.followupOutput.value
+    };
+
+    state.drafts.unshift(draft);
+    state.drafts = state.drafts.slice(0, MAX_DRAFTS);
+
+    if (writeDraftsToStorage()) {
+      updateDraftsButton();
+      showToast('Draft saved locally');
+    }
+  }
+
+  function renderDraftsModalList() {
+    if (state.drafts.length === 0) {
+      els.draftsList.innerHTML = '<p class="drafts-empty">No saved drafts yet.</p>';
+      return;
+    }
+
+    els.draftsList.innerHTML = '';
+
+    state.drafts.forEach((draft) => {
+      const row = document.createElement('div');
+      row.className = 'draft-item';
+
+      const info = document.createElement('div');
+      info.className = 'draft-item-info';
+
+      const title = document.createElement('p');
+      title.className = 'draft-item-title';
+      title.textContent = draft.title || 'Untitled Brief';
+
+      const summary = draft.summary || { confirmed: 0, unclear: 0, missing: 0 };
+      const meta = document.createElement('p');
+      meta.className = 'draft-item-meta';
+      meta.textContent = `${formatDraftDate(draft.savedAt)} · ${summary.confirmed} confirmed, ${summary.unclear} unclear, ${summary.missing} missing`;
+
+      info.appendChild(title);
+      info.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'draft-item-actions';
+
+      const loadBtn = document.createElement('button');
+      loadBtn.type = 'button';
+      loadBtn.className = 'btn btn-outline btn-sm';
+      loadBtn.textContent = 'Load';
+      loadBtn.addEventListener('click', () => {
+        state.activeSampleId = null;
+        updateSampleActiveState();
+        els.chatInput.value = draft.rawInput || '';
+        applyBriefToView(draft, draft.rawInput || '');
+        closeModal(els.draftsModal);
+        showToast('Draft loaded');
+      });
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'btn btn-outline btn-sm';
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.addEventListener('click', () => {
+        state.drafts = state.drafts.filter((d) => d.id !== draft.id);
+        writeDraftsToStorage();
+        updateDraftsButton();
+        renderDraftsModalList();
+        showToast('Draft deleted');
+      });
+
+      actions.appendChild(loadBtn);
+      actions.appendChild(deleteBtn);
+
+      row.appendChild(info);
+      row.appendChild(actions);
+      els.draftsList.appendChild(row);
+    });
+  }
+
+  /* Modals */
+  function openModal(modalEl) {
+    modalEl.hidden = false;
+  }
+
+  function closeModal(modalEl) {
+    modalEl.hidden = true;
+  }
+
+  function wireModal(modalEl, openBtn, closeBtn, onOpen) {
+    if (openBtn) {
+      openBtn.addEventListener('click', () => {
+        if (onOpen) onOpen();
+        openModal(modalEl);
+      });
+    }
+    if (closeBtn) {
+      closeBtn.addEventListener('click', () => closeModal(modalEl));
+    }
+    modalEl.addEventListener('click', (event) => {
+      if (event.target === modalEl) closeModal(modalEl);
+    });
   }
 
   function bindEvents() {
-    els.briefInput.addEventListener('input', () => {
-      updateInputMeta(els.briefInput.value);
-      if (!els.liveCheckToggle.checked) return;
+    els.chatInput.addEventListener('input', () => {
+      state.activeSampleId = null;
+      updateSampleActiveState();
       clearTimeout(state.debounceTimer);
-      state.debounceTimer = setTimeout(runAnalysis, 180);
+      debounceAnalyze();
     });
 
-    els.analyzeBtn.addEventListener('click', runAnalysis);
+    els.chatInput.addEventListener('scroll', syncHighlightScroll);
 
-    els.insertTemplateBtn.addEventListener('click', () => {
-      els.briefInput.value = STARTER_TEMPLATE;
-      els.briefInput.focus();
-      updateInputMeta(STARTER_TEMPLATE);
-      if (els.liveCheckToggle.checked) runAnalysis();
+    els.followupOutput.addEventListener('input', () => {
+      if (state.currentBrief) {
+        state.currentBrief.followupMessage = els.followupOutput.value;
+      }
+      els.copyFollowupBtn.disabled = els.followupOutput.value.trim().length === 0;
     });
 
     els.clearBtn.addEventListener('click', () => {
-      els.briefInput.value = '';
-      updateInputMeta('');
-      renderPendingState();
-      els.briefInput.focus();
+      els.chatInput.value = '';
+      renderEmptyWorkspace();
+      els.chatInput.focus();
+      showToast('Workspace cleared');
     });
 
-    els.filterGroup.addEventListener('click', handleFilterClick);
-    els.copyReportBtn.addEventListener('click', handleCopyReport);
-    els.downloadReportBtn.addEventListener('click', handleDownloadReport);
+    els.copyFollowupBtn.addEventListener('click', handleCopyFollowup);
+    els.copyMarkdownBtn.addEventListener('click', handleCopyMarkdown);
+    els.exportPdfBtn.addEventListener('click', handleExportPdf);
+    els.saveDraftBtn.addEventListener('click', handleSaveDraft);
+
+    wireModal(els.howItWorksModal, els.howItWorksBtn, els.closeHowModalBtn);
+    wireModal(els.draftsModal, els.openDraftsBtn, els.closeDraftsModalBtn, renderDraftsModalList);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      if (!els.howItWorksModal.hidden) closeModal(els.howItWorksModal);
+      if (!els.draftsModal.hidden) closeModal(els.draftsModal);
+    });
+  }
+
+  function debounceAnalyze() {
+    state.debounceTimer = setTimeout(runAnalysis, 150);
   }
 
   async function init() {
+    state.drafts = readDraftsFromStorage();
+    updateDraftsButton();
     bindEvents();
+
     try {
       const [rulesRes, samplesRes] = await Promise.all([
         fetch('./data/rules.json'),
@@ -301,21 +616,21 @@
       ]);
 
       if (!rulesRes.ok || !samplesRes.ok) {
-        throw new Error('Failed to fetch JSON configuration files.');
+        throw new Error('Could not load JSON data files.');
       }
 
       state.rulesConfig = await rulesRes.json();
       const samplesData = await samplesRes.json();
       state.samples = Array.isArray(samplesData.samples) ? samplesData.samples : [];
 
-      els.rulesVersion.textContent = `Rules v${state.rulesConfig.version || '1.0'}`;
+      clearNotice();
       renderSampleButtons();
-      renderPendingState();
+      renderEmptyWorkspace();
     } catch (err) {
       console.error(err);
-      els.rulesVersion.textContent = 'Rules unavailable';
-      showError(
-        'Could not load data/rules.json or tests/samples.json. Run this folder through a local server (for example: "python -m http.server 8000" or VS Code Live Server) and refresh.'
+      showNotice(
+        'Could not load data/rules.json or tests/samples.json. Open this folder with VS Code Live Server or run "python -m http.server 8000" and refresh.',
+        true
       );
     }
   }
