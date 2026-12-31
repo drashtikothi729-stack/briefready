@@ -3,123 +3,200 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BriefReady — Brief Readiness Checker</title>
+  <title>BriefReady — Actionable Project Briefs</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
-          <rect x="2" y="2" width="28" height="28" rx="8" fill="#4f46e5" />
-          <path d="M10 11h12M10 16h8M10 21h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
-          <circle cx="22" cy="20.5" r="4" fill="#10b981" />
-          <path d="M20.3 20.5l1.2 1.2 2.2-2.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-        </svg>
+        <div class="brand-badge" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="3" width="13" height="17" rx="2" stroke="#5B5041" stroke-width="1.6" />
+            <path d="M7.5 8h6M7.5 11.5h6M7.5 15h3.5" stroke="#5B5041" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="17.5" cy="17.5" r="4" fill="#F2EDE3" stroke="#5B5041" stroke-width="1.4" />
+            <path d="M16 17.5l1 1 2-2.2" stroke="#2D6A4F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
         <div>
           <h1>BriefReady</h1>
-          <p class="subtitle">Check if a project brief is clear, complete, and ready to kick off.</p>
+          <p class="subtitle">Turns vague client requests into clear, editable project briefs</p>
         </div>
       </div>
-      <span class="version-pill" id="rules-version">Loading rules…</span>
+
+      <div class="header-meta">
+        <span class="meta-pill">Freelancer Workspace</span>
+        <span class="meta-pill">100% Local · No Server Required</span>
+        <button type="button" class="btn btn-outline btn-sm" id="how-it-works-btn">How it Works</button>
+      </div>
     </div>
   </header>
 
   <main class="container main-content">
-    <div class="alert-banner" id="error-banner" role="alert" hidden></div>
+    <!-- Sample Toolbar -->
+    <nav class="sample-toolbar" aria-label="Sample client requests">
+      <div class="sample-buttons" id="sample-buttons"></div>
+      <button type="button" class="btn btn-outline btn-sm" id="clear-btn">Clear Workspace</button>
+      <button type="button" class="btn btn-outline btn-sm drafts-trigger" id="open-drafts-btn" hidden>
+        Saved Drafts (<span id="drafts-count">0</span>)
+      </button>
+    </nav>
 
+    <div class="notice-banner" id="notice-banner" role="status" hidden></div>
+
+    <!-- Print-only title -->
+    <div class="print-header">
+      <h1>BriefReady — Actionable Project Brief</h1>
+      <p id="print-timestamp"></p>
+    </div>
+
+    <!-- Two-Column Workspace -->
     <div class="workspace">
-      <!-- Left Panel: Input -->
-      <section class="panel input-panel" aria-labelledby="input-heading">
-        <div class="panel-header">
-          <h2 id="input-heading">Project Brief</h2>
-          <div class="panel-actions">
-            <button type="button" class="btn btn-ghost btn-sm" id="insert-template-btn">Insert Template</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="clear-btn">Clear</button>
-          </div>
-        </div>
-
-        <div class="sample-bar">
-          <span class="sample-label">Try a sample:</span>
-          <div class="sample-buttons" id="sample-buttons"></div>
-        </div>
-
-        <label for="brief-input" class="sr-only">Paste your project brief</label>
-        <textarea
-          id="brief-input"
-          class="brief-textarea"
-          placeholder="Paste your project brief here—include the objective, target audience, deliverables, timeline, success metrics, budget, constraints, and owner..."
-          spellcheck="true"
-        ></textarea>
-
-        <div class="input-footer">
-          <div class="meta-stats">
-            <span id="word-count">0 words</span>
-            <span aria-hidden="true">•</span>
-            <span id="read-time">0s read</span>
+      <!-- Left Column: Input + Follow-up Questions -->
+      <div class="left-column">
+        <section class="card input-card" aria-labelledby="input-heading">
+          <div class="card-header">
+            <h2 id="input-heading">Paste Client Chat / Message</h2>
           </div>
 
-          <div class="input-controls">
-            <label class="toggle-label">
-              <input type="checkbox" id="live-check-toggle" checked />
-              <span>Live check</span>
-            </label>
-            <button type="button" class="btn btn-primary" id="analyze-btn">Analyze Brief</button>
+          <div class="editor-shell">
+            <div class="highlight-backdrop" id="highlight-backdrop" aria-hidden="true"></div>
+            <label for="chat-input" class="sr-only">Paste client chat or message</label>
+            <textarea
+              id="chat-input"
+              class="chat-textarea"
+              placeholder="Paste a vague client chat, WhatsApp message, or email thread here..."
+              spellcheck="true"
+            ></textarea>
           </div>
-        </div>
-      </section>
 
-      <!-- Right Panel: Results -->
-      <section class="panel results-panel" aria-labelledby="results-heading">
-        <div class="panel-header">
-          <h2 id="results-heading">Readiness Report</h2>
-          <div class="report-actions">
-            <button type="button" class="btn btn-ghost btn-sm" id="copy-report-btn" disabled>Copy Report</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="download-report-btn" disabled>Download .txt</button>
+          <div class="diagnostics-section">
+            <h3 class="mini-heading">Input Diagnostics</h3>
+            <div class="diag-chips" id="diag-chips" aria-live="polite">
+              <span class="pill pill-muted">Waiting for input…</span>
+            </div>
           </div>
-        </div>
+        </section>
 
-        <div class="score-card is-pending" id="score-card">
-          <div class="score-ring-wrap">
-            <svg class="score-ring" viewBox="0 0 128 128" aria-hidden="true">
-              <circle class="score-ring__track" cx="64" cy="64" r="54" />
-              <circle class="score-ring__progress" id="score-ring-progress" cx="64" cy="64" r="54" />
+        <section class="card followup-card" aria-labelledby="followup-heading">
+          <div class="card-header">
+            <h2 id="followup-heading">Client Follow-up Questions</h2>
+          </div>
+
+          <label for="followup-output" class="sr-only">Editable client follow-up message</label>
+          <textarea
+            id="followup-output"
+            class="followup-textarea"
+            placeholder="Suggested questions to clarify scope, timeline, and budget will appear here..."
+            spellcheck="true"
+          ></textarea>
+
+          <button type="button" class="btn btn-outline btn-full" id="copy-followup-btn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
             </svg>
-            <div class="score-ring__value">
-              <span id="score-value">—</span>
-              <small>/ 100</small>
-            </div>
-          </div>
+            Copy Message to Clipboard
+          </button>
+        </section>
+      </div>
 
-          <div class="score-details">
-            <span class="status-badge" id="status-badge">Awaiting Brief</span>
-            <p class="summary-text" id="summary-text">
-              Paste a brief or click a sample to run all readiness checks.
-            </p>
-            <div class="stat-chips">
-              <span class="chip chip-pass"><strong id="stat-passed">0</strong> Passed</span>
-              <span class="chip chip-fail"><strong id="stat-failed">0</strong> Needs fix</span>
-              <span class="chip chip-critical"><strong id="stat-critical">0</strong> Critical missing</span>
-            </div>
-          </div>
+      <!-- Right Column: Actionable Project Brief -->
+      <section class="card brief-card" aria-labelledby="brief-heading">
+        <div class="card-header">
+          <h2 id="brief-heading">Actionable Project Brief</h2>
         </div>
 
-        <div class="filter-bar" id="filter-group" role="tablist" aria-label="Filter checklist results">
-          <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All checks</button>
-          <button type="button" class="filter-btn" data-filter="failed" role="tab" aria-selected="false">Issues only</button>
-          <button type="button" class="filter-btn" data-filter="passed" role="tab" aria-selected="false">Passed</button>
+        <div class="status-summary" id="brief-status-summary" aria-live="polite">
+          <span class="summary-chip is-confirmed">
+            <span aria-hidden="true">✓</span> Confirmed (<strong id="sum-confirmed">0</strong>)
+          </span>
+          <span class="summary-sep" aria-hidden="true">·</span>
+          <span class="summary-chip is-unclear">
+            <span aria-hidden="true">▲</span> Unclear (<strong id="sum-unclear">0</strong>)
+          </span>
+          <span class="summary-sep" aria-hidden="true">·</span>
+          <span class="summary-chip is-missing">
+            <span aria-hidden="true">■</span> Missing (<strong id="sum-missing">0</strong>)
+          </span>
         </div>
 
-        <div class="results-list" id="results-list" aria-live="polite"></div>
+        <div class="brief-sections" id="brief-sections">
+          <p class="empty-brief-msg">
+            Click a sample button above or paste a client message to generate a structured, editable project brief.
+          </p>
+        </div>
+
+        <div class="checklist-wrap" id="checklist-wrap" hidden>
+          <ul class="action-checklist" id="brief-checklist"></ul>
+        </div>
+
+        <div class="brief-actions">
+          <button type="button" class="btn btn-dark" id="copy-markdown-btn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            Copy Brief (Markdown)
+          </button>
+
+          <button type="button" class="btn btn-outline" id="export-pdf-btn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 4v11m0 0-4-4m4 4 4-4M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Export to PDF
+          </button>
+
+          <button type="button" class="btn btn-outline" id="save-draft-btn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6 4h9l3 3v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M8 4v5h7V4M8 15h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+            </svg>
+            Save Draft
+          </button>
+        </div>
       </section>
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="container">
-      <p>BriefReady prototype — all analysis runs locally in your browser.</p>
+  <!-- How it Works Modal -->
+  <div class="modal-backdrop" id="how-it-works-modal" role="dialog" aria-modal="true" aria-labelledby="how-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="how-modal-title">How BriefReady Works</h2>
+        <button type="button" class="icon-close" id="close-how-modal-btn" aria-label="Close modal">×</button>
+      </div>
+      <div class="modal-body">
+        <ol class="how-steps">
+          <li>
+            <strong>Paste messy client input:</strong> Drop in a WhatsApp chat, email thread, or quick DM—BriefReady highlights vague buzzwords and missing placeholders inline.
+          </li>
+          <li>
+            <strong>Review diagnostics &amp; brief cards:</strong> The engine separates what is <em>Confirmed</em>, <em>Unclear</em>, or <em>Missing</em> across core scope, deliverables, schedule, and budget. Every section text is editable directly in place.
+          </li>
+          <li>
+            <strong>Send follow-ups &amp; export:</strong> Copy the ready-to-send client clarification message, track next steps with the checklist, save drafts locally, or export a clean brief as Markdown or PDF.
+          </li>
+        </ol>
+        <p class="modal-note">
+          All analysis runs locally in your browser using rule definitions in <code>data/rules.json</code>—no data leaves your device.
+        </p>
+      </div>
     </div>
-  </footer>
+  </div>
+
+  <!-- Saved Drafts Modal -->
+  <div class="modal-backdrop" id="drafts-modal" role="dialog" aria-modal="true" aria-labelledby="drafts-modal-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="drafts-modal-title">Saved Drafts</h2>
+        <button type="button" class="icon-close" id="close-drafts-modal-btn" aria-label="Close drafts modal">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="drafts-list" id="drafts-list"></div>
+      </div>
+    </div>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
