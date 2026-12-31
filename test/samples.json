@@ -1,0 +1,25 @@
+{
+  "samples": [
+    {
+      "id": "strong-brief",
+      "label": "Strong Brief",
+      "expectedRange": [85, 100],
+      "expectedStatus": "ready",
+      "text": "Objective: Increase self-serve trial-to-paid conversion for our B2B analytics dashboard during Q2 2027.\n\nTarget Audience: Product managers and startup founders (teams of 10–50 users) who already use our free tier.\n\nDeliverables: Redesigned landing page, 3 onboarding screens, interactive product walkthrough video, and launch email sequence.\n\nTimeline: Wireframes due March 15, 2027; final assets due April 10, 2027; launch date April 20, 2027.\n\nSuccess Metrics: Improve trial-to-paid conversion rate by 18%, reach 25% email click-through rate, and track weekly retention via product analytics.\n\nBudget: $12,000 total cap (design $7,000, video production $5,000).\n\nConstraints: Must follow existing brand guidelines, support WCAG AA accessibility, and load under 2 seconds on mobile web. Out of scope: iOS and Android native apps.\n\nOwner & Stakeholders: Lead owner is Drashti Mehta; final approver is Siddhesh Kulkarni."
+    },
+    {
+      "id": "partial-brief",
+      "label": "Needs Revision",
+      "expectedRange": [50, 79],
+      "expectedStatus": "needs-work",
+      "text": "Goal: Refresh our college fest registration website to drive more student interest before the event starts soon.\n\nAudience: Undergraduate students across engineering and design campuses who mostly browse on phones.\n\nDeliverables: Updated homepage, registration form flow, speaker schedule page, and confirmation view.\n\nTimeline: First draft within 2 weeks. We will maybe adjust the rest of the schedule after initial review from the team.\n\nNotes: Keep the copy energetic and clean, and share rough mockups whenever ready so we can move forward quickly."
+    },
+    {
+      "id": "weak-brief",
+      "label": "Weak Brief",
+      "expectedRange": [0, 30],
+      "expectedStatus": "incomplete",
+      "text": "Need a fresh page ASAP to make it pop and go viral. Details TBD, dates TBD, etc. Add something cool and figure it out quickly."
+    }
+  ]
+}
