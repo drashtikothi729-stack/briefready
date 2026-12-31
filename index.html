@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BriefReady — Brief Readiness Checker</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="8" fill="#4f46e5" />
+          <path d="M10 11h12M10 16h8M10 21h5" stroke="#fff" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="22" cy="20.5" r="4" fill="#10b981" />
+          <path d="M20.3 20.5l1.2 1.2 2.2-2.4" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+        </svg>
+        <div>
+          <h1>BriefReady</h1>
+          <p class="subtitle">Check if a project brief is clear, complete, and ready to kick off.</p>
+        </div>
+      </div>
+      <span class="version-pill" id="rules-version">Loading rules…</span>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div class="alert-banner" id="error-banner" role="alert" hidden></div>
+
+    <div class="workspace">
+      <!-- Left Panel: Input -->
+      <section class="panel input-panel" aria-labelledby="input-heading">
+        <div class="panel-header">
+          <h2 id="input-heading">Project Brief</h2>
+          <div class="panel-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="insert-template-btn">Insert Template</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="clear-btn">Clear</button>
+          </div>
+        </div>
+
+        <div class="sample-bar">
+          <span class="sample-label">Try a sample:</span>
+          <div class="sample-buttons" id="sample-buttons"></div>
+        </div>
+
+        <label for="brief-input" class="sr-only">Paste your project brief</label>
+        <textarea
+          id="brief-input"
+          class="brief-textarea"
+          placeholder="Paste your project brief here—include the objective, target audience, deliverables, timeline, success metrics, budget, constraints, and owner..."
+          spellcheck="true"
+        ></textarea>
+
+        <div class="input-footer">
+          <div class="meta-stats">
+            <span id="word-count">0 words</span>
+            <span aria-hidden="true">•</span>
+            <span id="read-time">0s read</span>
+          </div>
+
+          <div class="input-controls">
+            <label class="toggle-label">
+              <input type="checkbox" id="live-check-toggle" checked />
+              <span>Live check</span>
+            </label>
+            <button type="button" class="btn btn-primary" id="analyze-btn">Analyze Brief</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Results -->
+      <section class="panel results-panel" aria-labelledby="results-heading">
+        <div class="panel-header">
+          <h2 id="results-heading">Readiness Report</h2>
+          <div class="report-actions">
+            <button type="button" class="btn btn-ghost btn-sm" id="copy-report-btn" disabled>Copy Report</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="download-report-btn" disabled>Download .txt</button>
+          </div>
+        </div>
+
+        <div class="score-card is-pending" id="score-card">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" viewBox="0 0 128 128" aria-hidden="true">
+              <circle class="score-ring__track" cx="64" cy="64" r="54" />
+              <circle class="score-ring__progress" id="score-ring-progress" cx="64" cy="64" r="54" />
+            </svg>
+            <div class="score-ring__value">
+              <span id="score-value">—</span>
+              <small>/ 100</small>
+            </div>
+          </div>
+
+          <div class="score-details">
+            <span class="status-badge" id="status-badge">Awaiting Brief</span>
+            <p class="summary-text" id="summary-text">
+              Paste a brief or click a sample to run all readiness checks.
+            </p>
+            <div class="stat-chips">
+              <span class="chip chip-pass"><strong id="stat-passed">0</strong> Passed</span>
+              <span class="chip chip-fail"><strong id="stat-failed">0</strong> Needs fix</span>
+              <span class="chip chip-critical"><strong id="stat-critical">0</strong> Critical missing</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="filter-bar" id="filter-group" role="tablist" aria-label="Filter checklist results">
+          <button type="button" class="filter-btn is-active" data-filter="all" role="tab" aria-selected="true">All checks</button>
+          <button type="button" class="filter-btn" data-filter="failed" role="tab" aria-selected="false">Issues only</button>
+          <button type="button" class="filter-btn" data-filter="passed" role="tab" aria-selected="false">Passed</button>
+        </div>
+
+        <div class="results-list" id="results-list" aria-live="polite"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>BriefReady prototype — all analysis runs locally in your browser.</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
