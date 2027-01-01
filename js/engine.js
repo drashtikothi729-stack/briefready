@@ -112,6 +112,31 @@
     return matches;
   }
 
+  /* True when the client said they do NOT want this item (e.g. "no blog", "logo is out of scope") */
+  function isNegated(text, start, end) {
+    const before = text.slice(0, start);
+    const lower = before.toLowerCase();
+    const segStart = Math.max(
+      before.lastIndexOf('.'),
+      before.lastIndexOf('!'),
+      before.lastIndexOf('?'),
+      before.lastIndexOf('\n'),
+      before.lastIndexOf(';'),
+      lower.lastIndexOf(' but '),
+      lower.lastIndexOf(' however ')
+    );
+    const lead = before
+      .slice(segStart + 1)
+      .slice(-60)
+      .replace(/\b(no (problem|worries|rush)|not sure)\b/gi, '');
+    const afterRaw = text.slice(end, end + 40);
+    const stop = afterRaw.search(/[.!?\n;]/);
+    const trail = stop === -1 ? afterRaw : afterRaw.slice(0, stop);
+    const negBefore = /\b(no|not|without|skip|exclude|excluding|excluded|don['’]?t need|do not need|don['’]?t want|do not want)\b/i;
+    const negAfter = /\b(not needed|isn['’]?t needed|is not needed|not required|isn['’]?t required|out of scope|excluded|not included|no need)\b/i;
+    return negBefore.test(lead) || negAfter.test(trail);
+  }
+
   /* Keeps longest, highest-priority non-overlapping spans */
   function resolveOverlaps(candidates) {
     const sorted = [...candidates].sort((a, b) => {
@@ -138,7 +163,7 @@
         const regex = buildPhraseRegex(kw);
         if (!regex) continue;
         const hit = regex.exec(text);
-        if (hit && hit[0]) {
+        if (hit && hit[0] && !isNegated(text, hit.index, hit.index + hit[0].length)) {
           return {
             id: type.id,
             label: type.label || hit[0].toLowerCase(),
@@ -186,14 +211,21 @@
     const vagueCandidates = collectPhraseMatches(text, config.vaguePhrases, 'vague');
     const criticalCandidates = collectPhraseMatches(text, config.criticalMarkers, 'critical');
 
-    const deliverableHits = collectPatternMatches(text, patterns.deliverables, 'scope', 'confirmed');
+    const allDeliverableHits = collectPatternMatches(text, patterns.deliverables, 'scope', 'confirmed');
+    const deliverableHits = allDeliverableHits.filter((h) => !isNegated(text, h.start, h.end));
+    const excludedItems = uniqueLabels(
+      allDeliverableHits.filter((h) => isNegated(text, h.start, h.end)).map((h) => h.text),
+      5
+    );
     const timelineConcreteHits = collectPatternMatches(text, patterns.timelineConcrete, 'timeline', 'confirmed');
     const timelineUnclearHits = collectPatternMatches(text, patterns.timelineUnclear, 'timeline', 'critical');
     const budgetConcreteHits = collectPatternMatches(text, patterns.budgetConcrete, 'budget', 'confirmed');
     const budgetUnclearHits = collectPatternMatches(text, patterns.budgetUnclear, 'budget', 'critical');
     const goalConcreteHits = collectPatternMatches(text, patterns.goalConcrete, 'goal', 'confirmed');
     const audienceHits = collectPatternMatches(text, patterns.audienceConcrete, 'audience', 'confirmed');
-    const brandAssetHits = collectPatternMatches(text, patterns.brandAssets, 'audience', 'confirmed');
+    const brandAssetHits = collectPatternMatches(text, patterns.brandAssets, 'audience', 'confirmed').filter(
+      (h) => !/out of scope/i.test(h.text)
+    );
 
     /* Build clean non-overlapping inline highlights */
     const highlightPool = [
@@ -248,7 +280,7 @@
     const coreMeta = getSectionMeta(config, 'core', 'Project Core');
     if (projectType || concreteGoals.length > 0) {
       let content = projectType
-        ? projectType.coreSummary
+        ? `Project type: ${projectType.label}, as stated by the client.`
         : `Client shared a goal around ${formatQuotedList(concreteGoals, 2)}.`;
       if (projectType && concreteGoals.length > 0) {
         content += ` Mentioned objective cues: ${formatQuotedList(concreteGoals, 2)}.`;
@@ -329,6 +361,11 @@
         text: 'Define concrete deliverables and revision limits',
         done: false
       });
+    }
+
+    if (excludedItems.length > 0) {
+      const scopeSec = sections.find((s) => s.id === 'scope');
+      if (scopeSec) scopeSec.content += ` Excluded by the client: ${excludedItems.join(', ')}.`;
     }
 
     /* 3. Schedule & Deadlines */

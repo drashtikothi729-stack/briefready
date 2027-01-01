@@ -36,41 +36,99 @@
     {
       "id": "website",
       "label": "website",
-      "keywords": ["website", "web site", "site redesign", "landing page", "web page", "portfolio site"],
-      "coreSummary": "Building a promotional marketing website for the client's business."
+      "keywords": [
+        "website",
+        "web site",
+        "site redesign",
+        "landing page",
+        "web page",
+        "portfolio site"
+      ],
+      "coreSummary": "Project type: website, as stated by the client."
     },
     {
       "id": "ecommerce",
       "label": "e-commerce store",
-      "keywords": ["ecommerce", "e-commerce", "online store", "shopify store", "woocommerce"],
-      "coreSummary": "Building an online e-commerce storefront with product browsing and checkout."
+      "keywords": [
+        "ecommerce",
+        "e-commerce",
+        "online store",
+        "shopify store",
+        "woocommerce"
+      ],
+      "coreSummary": "Project type: e-commerce store, as stated by the client."
     },
     {
       "id": "webapp",
       "label": "web app",
-      "keywords": ["web app", "saas", "dashboard", "portal", "platform", "crm"],
-      "coreSummary": "Designing and developing a custom web application for the client's users."
+      "keywords": [
+        "web app",
+        "saas",
+        "dashboard",
+        "portal",
+        "platform",
+        "crm"
+      ],
+      "coreSummary": "Project type: web app, as stated by the client."
     },
     {
       "id": "mobile-app",
       "label": "mobile app",
-      "keywords": ["mobile app", "ios app", "android app", "flutter app", "react native"],
-      "coreSummary": "Building a mobile application for the client's target users."
+      "keywords": [
+        "mobile app",
+        "ios app",
+        "android app",
+        "flutter app",
+        "react native"
+      ],
+      "coreSummary": "Project type: mobile app, as stated by the client."
     },
     {
       "id": "branding",
       "label": "brand identity",
-      "keywords": ["branding", "brand identity", "rebrand", "logo design", "visual identity"],
-      "coreSummary": "Creating a refreshed visual brand identity and design system for the client."
+      "keywords": [
+        "branding",
+        "brand identity",
+        "rebrand",
+        "logo design",
+        "visual identity"
+      ],
+      "coreSummary": "Project type: brand identity, as stated by the client."
     },
     {
       "id": "campaign",
       "label": "marketing campaign",
-      "keywords": ["marketing campaign", "ad campaign", "social media campaign", "product launch", "email campaign"],
-      "coreSummary": "Planning and producing a targeted marketing campaign for the client."
+      "keywords": [
+        "marketing campaign",
+        "ad campaign",
+        "social media campaign",
+        "product launch",
+        "email campaign"
+      ],
+      "coreSummary": "Project type: marketing campaign, as stated by the client."
     }
   ],
   "vaguePhrases": [
+    {
+      "phrase": "modern",
+      "category": "scope",
+      "question": "What does 'modern' mean to you? Could you share 2-3 sites whose look you like?"
+    },
+    {
+      "phrase": "simple",
+      "category": "scope",
+      "question": "What does 'simple' mean here: fewer pages, fewer features, or a minimal look?"
+    },
+    {
+      "phrase": "clean",
+      "category": "scope",
+      "question": "Could you share an example of the 'clean' look you want?"
+    },
+    {
+      "phrase": "professional",
+      "category": "scope",
+      "question": "What does 'professional' look like for your brand? Any references?"
+    },
     {
       "phrase": "make it pop",
       "category": "scope",
