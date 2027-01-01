@@ -1524,3 +1524,158 @@ body {
   flex: 1 1 auto;
   min-height: 260px;
 }
+/* ===== Technical Stack & Implied Modules Card ===== */
+.tech-scope-card {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #e4ddd0;
+  background: #faf8f4;
+}
+
+.tech-scope-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tech-scope-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ece6dc;
+  color: #3f3a32;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.tech-scope-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+.tech-scope-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tech-group {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid #ebe5da;
+  background: #ffffff;
+}
+
+.tech-group-title {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #5c564c;
+}
+
+.tech-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tech-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.tech-chip.is-mentioned {
+  background: #eef6f1;
+  border: 1px solid #cbe2d4;
+  color: #1f513b;
+}
+
+.tech-chip small {
+  font-size: 0.7rem;
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+.tech-empty-note {
+  margin: 0;
+  font-size: 0.81rem;
+  color: #787267;
+  line-height: 1.45;
+}
+
+.tech-excluded-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: #9f2d2d;
+}
+
+.tech-module-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tech-module-list li {
+  font-size: 0.82rem;
+  color: #1f1f1f;
+  line-height: 1.35;
+}
+
+.tech-module-name {
+  font-weight: 600;
+}
+
+.tech-module-trigger {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.74rem;
+  color: #787267;
+}
+
+.tech-rec-block {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e6e0d6;
+}
+
+.tech-sub-heading {
+  margin: 0 0 6px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #5c564c;
+}
+
+.tech-rec-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: #3d3933;
+  line-height: 1.4;
+}
+
+@media (max-width: 680px) {
+  .tech-scope-grid {
+    grid-template-columns: 1fr;
+  }
+}

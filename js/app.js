@@ -40,7 +40,7 @@
     diagChips: document.getElementById('diag-chips'),
     followupOutput: document.getElementById('followup-output'),
     copyFollowupBtn: document.getElementById('copy-followup-btn'),
-        sumConfirmed: document.getElementById('sum-confirmed'),
+    sumConfirmed: document.getElementById('sum-confirmed'),
     sumUnclear: document.getElementById('sum-unclear'),
     sumMissing: document.getElementById('sum-missing'),
     metaConfirmedTitle: document.getElementById('meta-confirmed-title'),
@@ -52,7 +52,6 @@
     metaBudgetTitle: document.getElementById('meta-budget-title'),
     metaBudgetSub: document.getElementById('meta-budget-sub'),
     briefSections: document.getElementById('brief-sections'),
-
     checklistWrap: document.getElementById('checklist-wrap'),
     briefChecklist: document.getElementById('brief-checklist'),
     copyMarkdownBtn: document.getElementById('copy-markdown-btn'),
@@ -169,7 +168,7 @@
       .join('');
   }
 
-    function renderSummary(summary) {
+  function renderSummary(summary) {
     els.sumConfirmed.textContent = String(summary ? summary.confirmed : 0);
     els.sumUnclear.textContent = String(summary ? summary.unclear : 0);
     els.sumMissing.textContent = String(summary ? summary.missing : 0);
@@ -248,7 +247,6 @@
     }
   }
 
-
   function renderBriefSections(sections) {
     if (!Array.isArray(sections) || sections.length === 0) {
       els.briefSections.innerHTML =
@@ -297,6 +295,93 @@
       card.appendChild(editor);
       els.briefSections.appendChild(card);
     });
+  }
+
+  function getTechScopeEl() {
+    let el = document.getElementById('tech-scope-card');
+    if (!el && els.briefSections && els.briefSections.parentNode) {
+      el = document.createElement('section');
+      el.id = 'tech-scope-card';
+      el.className = 'tech-scope-card';
+      el.setAttribute('aria-label', 'Tech Stack and Implied Modules');
+      el.hidden = true;
+      els.briefSections.insertAdjacentElement('afterend', el);
+    }
+    return el;
+  }
+
+  function renderTechScope(techScope) {
+    const container = getTechScopeEl();
+    if (!container) return;
+
+    if (!techScope || !techScope.visible) {
+      container.hidden = true;
+      container.innerHTML = '';
+      return;
+    }
+
+    const mentioned = Array.isArray(techScope.mentionedTech) ? techScope.mentionedTech : [];
+    const excluded = Array.isArray(techScope.excludedTech) ? techScope.excludedTech : [];
+    const modules = Array.isArray(techScope.impliedModules) ? techScope.impliedModules : [];
+    const recs = Array.isArray(techScope.recommendedStack) ? techScope.recommendedStack : [];
+
+    const mentionedHtml =
+      mentioned.length > 0
+        ? `<div class="tech-chip-list">${mentioned
+            .map(
+              (item) =>
+                `<span class="tech-chip is-mentioned">${escapeHtml(item.label)} <small>${escapeHtml(item.category)}</small></span>`
+            )
+            .join('')}</div>`
+        : '<p class="tech-empty-note">None specified in message — open to your preferred stack.</p>';
+
+    const excludedHtml =
+      excluded.length > 0
+        ? `<p class="tech-excluded-note"><strong>Excluded by client:</strong> ${escapeHtml(excluded.join(', '))}</p>`
+        : '';
+
+    const modulesHtml =
+      modules.length > 0
+        ? `<ul class="tech-module-list">${modules
+            .map(
+              (mod) =>
+                `<li><span class="tech-module-name">${escapeHtml(mod.name)}</span><span class="tech-module-trigger">from "${escapeHtml(mod.trigger)}"</span></li>`
+            )
+            .join('')}</ul>`
+        : '<p class="tech-empty-note">No hidden technical modules detected yet.</p>';
+
+    const recsHtml =
+      recs.length > 0
+        ? `<div class="tech-rec-block">
+            <h4 class="tech-sub-heading">Suggested Stack Options</h4>
+            <ul class="tech-rec-list">${recs
+              .map(
+                (rec) =>
+                  `<li><strong>${escapeHtml(rec.layer)}:</strong> ${escapeHtml(rec.options)}</li>`
+              )
+              .join('')}</ul>
+          </div>`
+        : '';
+
+    container.innerHTML = `
+      <div class="tech-scope-header">
+        <span class="tech-scope-badge">Tech &amp; Scope</span>
+        <h3 class="tech-scope-title">Technical Stack &amp; Implied Modules</h3>
+      </div>
+      <div class="tech-scope-grid">
+        <div class="tech-group">
+          <h4 class="tech-group-title">Client-Mentioned Tech</h4>
+          ${mentionedHtml}
+          ${excludedHtml}
+        </div>
+        <div class="tech-group">
+          <h4 class="tech-group-title">Implied Modules to Scope</h4>
+          ${modulesHtml}
+          ${recsHtml}
+        </div>
+      </div>
+    `;
+    container.hidden = false;
   }
 
   function renderChecklist(checklist) {
@@ -368,7 +453,7 @@
     });
   }
 
-    function renderEmptyWorkspace() {
+  function renderEmptyWorkspace() {
     state.currentBrief = null;
     state.activeSampleId = null;
     updateSampleActiveState();
@@ -378,6 +463,7 @@
     renderSummary(null);
     renderMetaGrid(null);
     renderBriefSections([]);
+    renderTechScope(null);
     renderChecklist([]);
     setActionButtonsEnabled(false);
   }
@@ -390,7 +476,8 @@
       summary: brief.summary ? { ...brief.summary } : { confirmed: 0, unclear: 0, missing: 0 },
       sections: Array.isArray(brief.sections) ? brief.sections.map((s) => ({ ...s })) : [],
       checklist: Array.isArray(brief.checklist) ? brief.checklist.map((c) => ({ ...c })) : [],
-      followupMessage: brief.followupMessage || ''
+      followupMessage: brief.followupMessage || '',
+      techScope: brief.techScope ? JSON.parse(JSON.stringify(brief.techScope)) : null
     };
 
     renderHighlights(rawText, state.currentBrief.highlights);
@@ -398,11 +485,11 @@
     renderSummary(state.currentBrief.summary);
     renderMetaGrid(state.currentBrief);
     renderBriefSections(state.currentBrief.sections);
+    renderTechScope(state.currentBrief.techScope);
     renderChecklist(state.currentBrief.checklist);
     els.followupOutput.value = state.currentBrief.followupMessage;
     setActionButtonsEnabled(true);
   }
-
 
   function runAnalysis() {
     if (!state.rulesConfig) return;
@@ -548,7 +635,8 @@
       summary: { ...state.currentBrief.summary },
       sections: state.currentBrief.sections.map((s) => ({ ...s })),
       checklist: state.currentBrief.checklist.map((c) => ({ ...c })),
-      followupMessage: els.followupOutput.value
+      followupMessage: els.followupOutput.value,
+      techScope: state.currentBrief.techScope ? JSON.parse(JSON.stringify(state.currentBrief.techScope)) : null
     };
 
     state.drafts.unshift(draft);

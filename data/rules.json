@@ -259,13 +259,12 @@
       "\\b(asap|as soon as possible|soon|quickly|whenever|dates?\\s+tbd|flexible timeline|no rush|urgent)\\b"
     ],
     "budgetConcrete": [
-  "(?:\\$|€|£|₹)\\s?\\d[\\d,]*(?:\\.\\d{1,2})?",
-  "\\b(?:rs\\.?|inr|usd|eur|gbp)\\s?\\d[\\d,]*\\b",
-  "\\b\\d[\\d,]*(?:\\.\\d{1,2})?\\s*(?:rupees?|dollars?|usd|inr|euros?|pounds?)\\b",
-  "\\b(?:rupees?|dollars?|usd|inr|euros?|pounds?)\\s*\\d[\\d,]*\\b",
-  "\\b\\d+(?:\\s*[-–]\\s*\\d+)?\\s*(?:k|lakh|lakhs|crore)\\b",
-  "\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion)(?:\\s+(?:one|two|three|four|five|six|seven|eight|nine|ten|hundred|thousand|million|billion))*\\s+(?:rupees?|dollars?|euros?|pounds?)\\b"
-],
+      "(?:\\$|€|£|₹)\\s?\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*[-–to]+\\s*(?:\\$|€|£|₹)?\\s?\\d[\\d,]*(?:\\.\\d{1,2})?)?(?:\\s*(?:k|lakh|lakhs|crore|\\/hr|per hour|hourly))?",
+      "\\b(?:rs\\.?|inr|usd|eur|gbp|rupees?|dollars?|bucks)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:-|–|to)\\s*(?:rs\\.?|inr|usd|eur|gbp|rupees?|dollars?|bucks)?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)?(?:\\s*(?:k|thousand|lakh|lakhs|crore|crores))?\\b",
+      "\\b\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:k|thousand|lakh|lakhs|crore|crores))?(?:\\s*(?:-|–|to)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:k|thousand|lakh|lakhs|crore|crores))?)?\\s*(?:rs\\.?|inr|usd|eur|gbp|rupees?|dollars?|bucks)\\b",
+      "\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakhs?|lacs?|crores?|million)(?:[\\s-]+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakhs?|lacs?|crores?|million))*\\s+(?:rupees?|dollars?|bucks|inr|usd)\\b",
+      "\\b\\d+(?:\\s*[-–]\\s*\\d+)?\\s*(?:k|lakh|lakhs)\\b"
+    ],
     "budgetUnclear": [
       "\\b(tight but good|tight budget|low budget|cheap|reasonable price|fair price|budget\\s+tbd|depends on scope|not sure about budget|flexible budget)\\b"
     ],
@@ -278,8 +277,7 @@
     "brandAssets": [
       "\\b(figma|brand guidelines?|existing logo|copy ready|wcag|accessibility|mobile[- ]first|responsive|shopify|wordpress|webflow|react|next\\.?js|out of scope|ios|android)\\b"
     ]
-  }
-    ,
+  },
   "techScope": {
     "techProjectIds": ["website", "ecommerce", "webapp", "mobile-app"],
     "mentionedTech": [
@@ -381,5 +379,4 @@
       ]
     }
   }
-
 }

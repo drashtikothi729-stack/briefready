@@ -188,6 +188,119 @@
     };
   }
 
+  function analyzeTechScope(text, projectType, techConfig) {
+    const cfg = techConfig || {};
+    const techProjectIds = new Set(cfg.techProjectIds || ['website', 'ecommerce', 'webapp', 'mobile-app']);
+    const mentionedTech = [];
+    const mentionedKeys = new Set();
+    const mentionedLayers = new Set();
+    const excludedTech = [];
+    const excludedKeys = new Set();
+    const techHighlights = [];
+
+    for (const item of cfg.mentionedTech || []) {
+      let matched = false;
+      for (const kw of item.keywords || []) {
+        const regex = buildPhraseRegex(kw);
+        if (!regex) continue;
+
+        let hit;
+        while ((hit = regex.exec(text)) !== null) {
+          if (!hit[0]) break;
+          const start = hit.index;
+          const end = start + hit[0].length;
+          const key = String(item.label || kw).toLowerCase();
+
+          if (isNegated(text, start, end)) {
+            if (!excludedKeys.has(key)) {
+              excludedKeys.add(key);
+              excludedTech.push(item.label);
+            }
+          } else {
+            techHighlights.push({
+              start,
+              end,
+              text: hit[0],
+              kind: 'confirmed',
+              category: 'tech'
+            });
+            if (!mentionedKeys.has(key)) {
+              mentionedKeys.add(key);
+              mentionedTech.push({
+                label: item.label,
+                category: item.category || 'Tech',
+                layer: item.layer || 'general'
+              });
+              if (item.layer) mentionedLayers.add(item.layer);
+            }
+            matched = true;
+          }
+        }
+        if (matched) break;
+      }
+    }
+
+    const impliedModules = [];
+    const moduleKeys = new Set();
+
+    for (const mod of cfg.impliedModules || []) {
+      for (const kw of mod.triggers || []) {
+        const regex = buildPhraseRegex(kw);
+        if (!regex) continue;
+        const hit = regex.exec(text);
+        if (hit && hit[0] && !isNegated(text, hit.index, hit.index + hit[0].length)) {
+          const key = String(mod.name || '').toLowerCase();
+          if (key && !moduleKeys.has(key)) {
+            moduleKeys.add(key);
+            impliedModules.push({
+              name: mod.name,
+              category: mod.category || 'Module',
+              trigger: hit[0]
+            });
+          }
+          break;
+        }
+      }
+    }
+
+    const isTechProject = Boolean(projectType && techProjectIds.has(projectType.id));
+    const visible = isTechProject || mentionedTech.length > 0 || impliedModules.length > 0;
+
+    const recommendedStack = [];
+    if (visible) {
+      const typeId = projectType && techProjectIds.has(projectType.id) ? projectType.id : 'default';
+      const recs =
+        (cfg.stackRecommendations && (cfg.stackRecommendations[typeId] || cfg.stackRecommendations.default)) || [];
+      const hasPlatform = mentionedLayers.has('platform');
+
+      for (const rec of recs) {
+        if (rec.layer && mentionedLayers.has(rec.layer)) continue;
+        if (
+          hasPlatform &&
+          rec.layer === 'backend' &&
+          !impliedModules.some((m) => m.category === 'Backend' || m.category === 'Auth')
+        ) {
+          continue;
+        }
+        recommendedStack.push({
+          layer: rec.layerLabel || rec.layer || 'Stack',
+          options: rec.options
+        });
+      }
+    }
+
+    return {
+      techHighlights,
+      techScope: {
+        visible,
+        mentionedTech,
+        excludedTech,
+        impliedModules,
+        recommendedStack
+      }
+    };
+  }
+
   function analyze(rawText, rulesConfig) {
     const text = String(rawText || '');
     const config = rulesConfig || {};
@@ -201,11 +314,13 @@
         summary: { confirmed: 0, unclear: 0, missing: 0 },
         sections: [],
         checklist: [],
-        followupMessage: ''
+        followupMessage: '',
+        techScope: null
       };
     }
 
     const projectType = detectProjectType(text, config.projectTypes);
+    const { techHighlights, techScope } = analyzeTechScope(text, projectType, config.techScope);
 
     /* Collect flagged phrases & concrete details */
     const vagueCandidates = collectPhraseMatches(text, config.vaguePhrases, 'vague');
@@ -242,7 +357,7 @@
         category: 'goal'
       });
     }
-    highlightPool.push(...timelineConcreteHits, ...budgetConcreteHits);
+    highlightPool.push(...timelineConcreteHits, ...budgetConcreteHits, ...techHighlights);
 
     /* Items the client said they do NOT want (e.g. "no login") get their own highlight */
     const excludedSpans = allDeliverableHits
@@ -604,7 +719,8 @@
       summary,
       sections,
       checklist,
-      followupMessage
+      followupMessage,
+      techScope
     };
   }
 
@@ -688,6 +804,32 @@
       const label = String(sec.badgeLabel || sec.status || '').toUpperCase();
       lines.push(`## [${label}] ${sec.title}`);
       lines.push(sec.content || '');
+      lines.push('');
+    }
+
+    if (data.techScope && data.techScope.visible) {
+      lines.push('## Technical Scope & Implied Modules');
+      if (data.techScope.mentionedTech && data.techScope.mentionedTech.length > 0) {
+        const list = data.techScope.mentionedTech.map((t) => `${t.label} (${t.category})`).join(', ');
+        lines.push(`- **Client-Mentioned Tech:** ${list}`);
+      } else {
+        lines.push('- **Client-Mentioned Tech:** None specified');
+      }
+      if (data.techScope.excludedTech && data.techScope.excludedTech.length > 0) {
+        lines.push(`- **Excluded Tech:** ${data.techScope.excludedTech.join(', ')}`);
+      }
+      if (data.techScope.impliedModules && data.techScope.impliedModules.length > 0) {
+        lines.push('- **Implied Modules to Scope:**');
+        for (const mod of data.techScope.impliedModules) {
+          lines.push(`  - ${mod.name} (from "${mod.trigger}")`);
+        }
+      }
+      if (data.techScope.recommendedStack && data.techScope.recommendedStack.length > 0) {
+        lines.push('- **Suggested Stack Options:**');
+        for (const rec of data.techScope.recommendedStack) {
+          lines.push(`  - **${rec.layer}:** ${rec.options}`);
+        }
+      }
       lines.push('');
     }
 
