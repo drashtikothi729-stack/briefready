@@ -121,11 +121,71 @@
           </span>
         </div>
 
-        <div class="brief-sections" id="brief-sections">
+                <div class="brief-sections" id="brief-sections">
           <p class="empty-brief-msg">
             Click a sample button above or paste a client message to generate a structured, editable project brief.
           </p>
         </div>
+
+        <!-- Compact Upwork-style Brief Overview Grid -->
+        <div class="brief-meta-grid" id="brief-meta-grid" aria-label="Brief quick overview">
+          <div class="meta-item">
+            <span class="meta-icon is-confirmed" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+                <path d="M8.5 12.2l2.3 2.3 4.7-4.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <div class="meta-text">
+              <strong class="meta-title" id="meta-confirmed-title">0 Confirmed</strong>
+              <span class="meta-sub" id="meta-confirmed-sub">Clear project goals &amp; scope</span>
+            </div>
+          </div>
+
+          <div class="meta-item">
+            <span class="meta-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+                <path d="M8 3.5v3M16 3.5v3M3.5 9.5h17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div class="meta-text">
+              <strong class="meta-title" id="meta-timeline-title">Timeline Pending</strong>
+              <span class="meta-sub" id="meta-timeline-sub">Launch date &amp; duration</span>
+            </div>
+          </div>
+
+          <div class="meta-item">
+            <span class="meta-icon is-unclear" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <path d="M12 4L3.5 19h17L12 4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M12 10v4M12 16.8h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div class="meta-text">
+              <strong class="meta-title" id="meta-unclear-title">0 Unclear</strong>
+              <span class="meta-sub" id="meta-unclear-sub">Vague points needing clarity</span>
+            </div>
+          </div>
+
+          <div class="meta-item">
+            <span class="meta-icon is-missing" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8" />
+                <path d="M14.5 9.2c0-1.1-1.1-1.9-2.5-1.9s-2.5.8-2.5 1.9c0 1.2 1.1 1.6 2.5 2s2.5.8 2.5 2c0 1.1-1.1 1.9-2.5 1.9s-2.5-.8-2.5-1.9M12 6v1.3M12 15.1V17" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+              </svg>
+            </span>
+            <div class="meta-text">
+              <strong class="meta-title" id="meta-budget-title">Budget Pending</strong>
+              <span class="meta-sub" id="meta-budget-sub">Range &amp; milestone terms</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="checklist-wrap" id="checklist-wrap" hidden>
+          <ul class="action-checklist" id="brief-checklist"></ul>
+        </div>
+
 
         <div class="checklist-wrap" id="checklist-wrap" hidden>
           <ul class="action-checklist" id="brief-checklist"></ul>

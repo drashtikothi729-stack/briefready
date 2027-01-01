@@ -39,10 +39,19 @@
     diagChips: document.getElementById('diag-chips'),
     followupOutput: document.getElementById('followup-output'),
     copyFollowupBtn: document.getElementById('copy-followup-btn'),
-    sumConfirmed: document.getElementById('sum-confirmed'),
+        sumConfirmed: document.getElementById('sum-confirmed'),
     sumUnclear: document.getElementById('sum-unclear'),
     sumMissing: document.getElementById('sum-missing'),
+    metaConfirmedTitle: document.getElementById('meta-confirmed-title'),
+    metaConfirmedSub: document.getElementById('meta-confirmed-sub'),
+    metaTimelineTitle: document.getElementById('meta-timeline-title'),
+    metaTimelineSub: document.getElementById('meta-timeline-sub'),
+    metaUnclearTitle: document.getElementById('meta-unclear-title'),
+    metaUnclearSub: document.getElementById('meta-unclear-sub'),
+    metaBudgetTitle: document.getElementById('meta-budget-title'),
+    metaBudgetSub: document.getElementById('meta-budget-sub'),
     briefSections: document.getElementById('brief-sections'),
+
     checklistWrap: document.getElementById('checklist-wrap'),
     briefChecklist: document.getElementById('brief-checklist'),
     copyMarkdownBtn: document.getElementById('copy-markdown-btn'),
@@ -159,11 +168,85 @@
       .join('');
   }
 
-  function renderSummary(summary) {
+    function renderSummary(summary) {
     els.sumConfirmed.textContent = String(summary ? summary.confirmed : 0);
     els.sumUnclear.textContent = String(summary ? summary.unclear : 0);
     els.sumMissing.textContent = String(summary ? summary.missing : 0);
   }
+
+  function setMetaIconStatus(titleEl, status) {
+    const icon = titleEl && titleEl.closest('.meta-item')?.querySelector('.meta-icon');
+    if (!icon) return;
+    icon.classList.remove('is-confirmed', 'is-unclear', 'is-missing');
+    if (status) icon.classList.add(`is-${status}`);
+  }
+
+  function renderMetaGrid(brief) {
+    if (!els.metaConfirmedTitle) return;
+
+    if (!brief) {
+      els.metaConfirmedTitle.textContent = '0 Confirmed';
+      els.metaConfirmedSub.textContent = 'Clear project goals & scope';
+      setMetaIconStatus(els.metaConfirmedTitle, 'confirmed');
+
+      els.metaTimelineTitle.textContent = 'Timeline Pending';
+      els.metaTimelineSub.textContent = 'Launch date & duration';
+      setMetaIconStatus(els.metaTimelineTitle, null);
+
+      els.metaUnclearTitle.textContent = '0 Unclear';
+      els.metaUnclearSub.textContent = 'Vague points needing clarity';
+      setMetaIconStatus(els.metaUnclearTitle, 'unclear');
+
+      els.metaBudgetTitle.textContent = 'Budget Pending';
+      els.metaBudgetSub.textContent = 'Range & milestone terms';
+      setMetaIconStatus(els.metaBudgetTitle, 'missing');
+      return;
+    }
+
+    const summary = brief.summary || { confirmed: 0, unclear: 0, missing: 0 };
+    const sections = Array.isArray(brief.sections) ? brief.sections : [];
+    const timelineSec = sections.find((s) => s.id === 'timeline');
+    const budgetSec = sections.find((s) => s.id === 'budget');
+
+    els.metaConfirmedTitle.textContent = `${summary.confirmed} Confirmed`;
+    els.metaConfirmedSub.textContent =
+      summary.confirmed > 0 ? 'Clear project goals & scope' : 'No confirmed details yet';
+    setMetaIconStatus(els.metaConfirmedTitle, summary.confirmed > 0 ? 'confirmed' : null);
+
+    if (timelineSec && timelineSec.status === 'confirmed') {
+      els.metaTimelineTitle.textContent = 'Timeline Set';
+      els.metaTimelineSub.textContent = 'Dates & schedule noted';
+      setMetaIconStatus(els.metaTimelineTitle, 'confirmed');
+    } else if (timelineSec && timelineSec.status === 'unclear') {
+      els.metaTimelineTitle.textContent = 'Timeline Unclear';
+      els.metaTimelineSub.textContent = 'Needs firm launch date';
+      setMetaIconStatus(els.metaTimelineTitle, 'unclear');
+    } else {
+      els.metaTimelineTitle.textContent = 'Timeline Missing';
+      els.metaTimelineSub.textContent = 'No launch date mentioned';
+      setMetaIconStatus(els.metaTimelineTitle, 'missing');
+    }
+
+    els.metaUnclearTitle.textContent = `${summary.unclear} Unclear`;
+    els.metaUnclearSub.textContent =
+      summary.unclear > 0 ? 'Vague points needing clarity' : 'No vague scope wording';
+    setMetaIconStatus(els.metaUnclearTitle, summary.unclear > 0 ? 'unclear' : 'confirmed');
+
+    if (budgetSec && budgetSec.status === 'confirmed') {
+      els.metaBudgetTitle.textContent = 'Budget Noted';
+      els.metaBudgetSub.textContent = 'Range or terms mentioned';
+      setMetaIconStatus(els.metaBudgetTitle, 'confirmed');
+    } else if (budgetSec && budgetSec.status === 'unclear') {
+      els.metaBudgetTitle.textContent = 'Budget Unclear';
+      els.metaBudgetSub.textContent = 'Needs fixed cap & terms';
+      setMetaIconStatus(els.metaBudgetTitle, 'unclear');
+    } else {
+      els.metaBudgetTitle.textContent = 'Budget Missing';
+      els.metaBudgetSub.textContent = 'No budget range shared';
+      setMetaIconStatus(els.metaBudgetTitle, 'missing');
+    }
+  }
+
 
   function renderBriefSections(sections) {
     if (!Array.isArray(sections) || sections.length === 0) {
@@ -284,7 +367,7 @@
     });
   }
 
-  function renderEmptyWorkspace() {
+    function renderEmptyWorkspace() {
     state.currentBrief = null;
     state.activeSampleId = null;
     updateSampleActiveState();
@@ -292,6 +375,7 @@
     els.followupOutput.value = '';
     renderDiagnostics(null);
     renderSummary(null);
+    renderMetaGrid(null);
     renderBriefSections([]);
     renderChecklist([]);
     setActionButtonsEnabled(false);
@@ -311,11 +395,13 @@
     renderHighlights(rawText, state.currentBrief.highlights);
     renderDiagnostics(state.currentBrief.diagnostics);
     renderSummary(state.currentBrief.summary);
+    renderMetaGrid(state.currentBrief);
     renderBriefSections(state.currentBrief.sections);
     renderChecklist(state.currentBrief.checklist);
     els.followupOutput.value = state.currentBrief.followupMessage;
     setActionButtonsEnabled(true);
   }
+
 
   function runAnalysis() {
     if (!state.rulesConfig) return;
