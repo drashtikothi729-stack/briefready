@@ -13,7 +13,8 @@
   const HIGHLIGHT_CLASSES = {
     vague: 'hl-vague',
     critical: 'hl-critical',
-    confirmed: 'hl-confirmed'
+    confirmed: 'hl-confirmed',
+    excluded: 'hl-excluded'
   };
 
   const state = {
