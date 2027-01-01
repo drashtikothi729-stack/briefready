@@ -1503,3 +1503,24 @@ body {
   background: rgba(120, 113, 108, 0.18);
   box-shadow: inset 0 -2px 0 #78716c;
 }
+/* Remove extra whitespace in Input Card & expand Client Follow-up Questions */
+.left-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-card {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+.followup-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.followup-textarea {
+  flex: 1 1 auto;
+  min-height: 260px;
+}
