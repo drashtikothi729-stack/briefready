@@ -36,7 +36,16 @@
     <!-- Sample Toolbar -->
     <nav class="sample-toolbar" aria-label="Sample client requests">
       <div class="sample-buttons" id="sample-buttons"></div>
-      <button type="button" class="btn btn-outline btn-sm" id="clear-btn">Clear Workspace</button>
+      <button type="button" class="btn-clear-icon" id="clear-btn" title="Clear Workspace" aria-label="Clear Workspace">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </button>
+
       <button type="button" class="btn btn-outline btn-sm drafts-trigger" id="open-drafts-btn" hidden>
         Saved Drafts (<span id="drafts-count">0</span>)
       </button>
@@ -107,27 +116,7 @@
           <h2 id="brief-heading">Actionable Project Brief</h2>
         </div>
 
-        <div class="status-summary" id="brief-status-summary" aria-live="polite">
-          <span class="summary-chip is-confirmed">
-            <span aria-hidden="true">✓</span> Confirmed (<strong id="sum-confirmed">0</strong>)
-          </span>
-          <span class="summary-sep" aria-hidden="true">·</span>
-          <span class="summary-chip is-unclear">
-            <span aria-hidden="true">▲</span> Unclear (<strong id="sum-unclear">0</strong>)
-          </span>
-          <span class="summary-sep" aria-hidden="true">·</span>
-          <span class="summary-chip is-missing">
-            <span aria-hidden="true">■</span> Missing (<strong id="sum-missing">0</strong>)
-          </span>
-        </div>
-
-                <div class="brief-sections" id="brief-sections">
-          <p class="empty-brief-msg">
-            Click a sample button above or paste a client message to generate a structured, editable project brief.
-          </p>
-        </div>
-
-        <!-- Compact Upwork-style Brief Overview Grid -->
+        <!-- Compact Brief Overview Grid -->
         <div class="brief-meta-grid" id="brief-meta-grid" aria-label="Brief quick overview">
           <div class="meta-item">
             <span class="meta-icon is-confirmed" aria-hidden="true">
@@ -182,10 +171,25 @@
           </div>
         </div>
 
-        <div class="checklist-wrap" id="checklist-wrap" hidden>
-          <ul class="action-checklist" id="brief-checklist"></ul>
+        <div class="status-summary" id="brief-status-summary" aria-live="polite">
+          <span class="summary-chip is-confirmed">
+            <span aria-hidden="true">✓</span> Confirmed (<strong id="sum-confirmed">0</strong>)
+          </span>
+          <span class="summary-sep" aria-hidden="true">·</span>
+          <span class="summary-chip is-unclear">
+            <span aria-hidden="true">▲</span> Unclear (<strong id="sum-unclear">0</strong>)
+          </span>
+          <span class="summary-sep" aria-hidden="true">·</span>
+          <span class="summary-chip is-missing">
+            <span aria-hidden="true">■</span> Missing (<strong id="sum-missing">0</strong>)
+          </span>
         </div>
 
+        <div class="brief-sections" id="brief-sections">
+          <p class="empty-brief-msg">
+            Click a sample button above or paste a client message to generate a structured, editable project brief.
+          </p>
+        </div>
 
         <div class="checklist-wrap" id="checklist-wrap" hidden>
           <ul class="action-checklist" id="brief-checklist"></ul>
@@ -260,7 +264,57 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- History Drawer -->
+  <div id="history-backdrop" class="history-backdrop" hidden></div>
+
+  <aside id="history-drawer" class="history-drawer" aria-hidden="true">
+    <div class="history-header">
+      <h2 class="history-brand">Brief History</h2>
+      <div class="history-header-actions">
+        <button id="history-search-toggle" class="history-icon-btn" type="button" title="Search history" aria-label="Search history">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+        <button id="history-close" class="history-icon-btn" type="button" title="Close history" aria-label="Close history">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="history-search-wrap" class="history-search-wrap" hidden>
+      <input id="history-search-input" type="search" placeholder="Search past briefs..." autocomplete="off" />
+    </div>
+
+    <div id="history-list" class="history-list" role="list"></div>
+
+    <div class="history-footer">
+      <button id="history-clear-all" class="history-circle-btn" type="button" title="Clear unpinned history" aria-label="Clear history">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+          <path d="M10 11v6"></path>
+          <path d="M14 11v6"></path>
+          <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+        </svg>
+      </button>
+
+      <button id="history-new-brief" class="history-new-btn" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 20h9"></path>
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+        </svg>
+        <span>New Brief</span>
+      </button>
+    </div>
+  </aside>
+
   <script src="js/engine.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/history.js"></script>
 </body>
 </html>
