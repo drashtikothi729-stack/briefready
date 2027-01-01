@@ -244,6 +244,17 @@
     }
     highlightPool.push(...timelineConcreteHits, ...budgetConcreteHits);
 
+    /* Items the client said they do NOT want (e.g. "no login") get their own highlight */
+    const excludedSpans = allDeliverableHits
+      .filter((h) => isNegated(text, h.start, h.end))
+      .map((h) => {
+        const lead = text.slice(Math.max(0, h.start - 25), h.start);
+        const cue = lead.match(/\b(?:no|not|without|skip|exclude|excluding|don['’]?t need|do not need)\s+(?:an?\s+|the\s+)?$/i);
+        const start = cue ? h.start - cue[0].length : h.start;
+        return { start, end: h.end, text: text.slice(start, h.end), kind: 'excluded', category: 'scope' };
+      });
+    highlightPool.push(...excludedSpans);
+
     const highlights = resolveOverlaps(highlightPool).map((span) => ({
       start: span.start,
       end: span.end,
