@@ -278,7 +278,7 @@
     "brandAssets": [
       "\\b(figma|brand guidelines?|existing logo|copy ready|wcag|accessibility|mobile[- ]first|responsive|shopify|wordpress|webflow|react|next\\.?js|out of scope|ios|android)\\b"
     ]
-  },
+  }
     ,
   "techScope": {
     "techProjectIds": ["website", "ecommerce", "webapp", "mobile-app"],
@@ -381,4 +381,5 @@
       ]
     }
   }
+
 }
