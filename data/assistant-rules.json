@@ -180,7 +180,17 @@
       "risk": "Burned clients may carry hidden trust issues or unclear expectations; feature lists without a 'why' lead to building the wrong thing.",
       "clientQuestion": "What's the core business outcome you're aiming for right now, who is the main end-user, and what specifically went wrong previously so we can make sure we avoid that?",
       "peerSuggestion": "Understanding what failed with a past vendor lets you set extra-clear checkpoints and win trust quickly."
+    },
+        {
+      "id": "timezone-remote-onsite-clarity",
+      "category": "Vague Scope",
+      "title": "Timezone overlap ('US/UK hours') or hidden on-site expectations ('remote + occasional shoots')",
+      "keywords": ["timezone", "us hours", "uk hours", "est", "pst", "gmt", "overlap", "async", "remote", "on-site", "onsite", "in-person", "shoot", "shoots", "office visit", "hybrid"],
+      "risk": "Partial timezone overlap often turns into unplanned late-night calls, while 'remote with occasional shoots/visits' hides unpaid travel time and local logistics.",
+      "clientQuestion": "To plan our communication smoothly: will we work mostly async with fixed check-ins, or do you need specific timezone overlap hours? Also, is this 100% remote, or would any on-site shoots or meetings be required and billed separately?",
+      "peerSuggestion": "Confirm exact overlap windows (or async-first rules) and state whether on-site shoots or travel are excluded before locking the price."
     }
+
   ],
   "coachRules": [
     {
