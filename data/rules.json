@@ -253,7 +253,7 @@
       "\\b(homepage|home page|landing page|about page|contact form|checkout|dashboard|admin panel|onboarding screens?|wireframes?|mockups?|prototype|pitch deck|brand guidelines?|email sequence|product video|walkthrough video|blog|portfolio|booking system|payment integration|login|signup|authentication|api integration|seo setup|logo design|social media posts?|\\d+\\s+(?:pages?|screens?|revisions?|templates?|emails?|posts?))\\b"
     ],
     "timelineConcrete": [
-      "\\b(\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|q[1-4]\\s*20\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,?\\s*20\\d{2})?|\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|\\d+(?:\\s*[-–]\\s*\\d+)?\\s+(?:day|days|week|weeks|month|months)|by\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of [a-z]+))\\b"
+      "\\b(\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|q[1-4]\\s*20\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,?\\s*20\\d{2})?|\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|\\d+(?:\\s*[-–]\\s*\\d+)?\\s+(?:hour|hours|hrs?|day|days|week|weeks|month|months)|by\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of [a-z]+))\\b"
     ],
     "timelineUnclear": [
       "\\b(asap|as soon as possible|soon|quickly|whenever|dates?\\s+tbd|flexible timeline|no rush|urgent)\\b"
