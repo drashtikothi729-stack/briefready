@@ -196,8 +196,8 @@
     if (!items.length) return;
     const hasUnpinned = items.some((it) => !it.pinned);
     const msg = hasUnpinned
-      ? 'Saari unpinned history clear karni hai? (Pinned items safe rahenge)'
-      : 'Saari history (pinned items sahit) clear karni hai?';
+      ? 'Clear all unpinned history? Pinned items will be kept.'
+      : 'Clear all history, including pinned items?';
 
     if (!window.confirm(msg)) return;
 
@@ -241,8 +241,8 @@
     if (!filtered.length) {
       listEl.innerHTML = `<div class="history-empty">${
         q
-          ? 'Koi matching brief nahi mila.'
-          : 'Abhi koi history nahi hai.<br/>Koi bhi brief paste ya click karo, yahan automatically save ho jayega.'
+          ? 'No matching brief found.'
+          : 'No history yet.<br/>Paste or click any brief and it will be saved here automatically.'
       }</div>`;
       return;
     }
