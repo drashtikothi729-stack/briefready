@@ -53,7 +53,7 @@
       "keywords": ["late feedback", "client quiet", "silent", "ghost", "feedback", "review date", "launch date", "delay", "timeline", "milestone"],
       "risk": "Clients go silent during review rounds and still expect the original launch date.",
       "clientQuestion": "To keep us on track for your target launch date, how many business days will your team need to share feedback on each draft—and can we agree that the final date shifts day-for-day if feedback is delayed?",
-      "peerSuggestion": "Peer-tested rule from r/freelance: tie every milestone to a client feedback due date at kickoff, not just your delivery date."
+      "peerSuggestion": "Peer-tested rule: tie every milestone to a client feedback due date at kickoff, not just your delivery date."
     },
     {
       "id": "fixed-price-rigid-deadline",
@@ -63,6 +63,15 @@
       "risk": "If delays or surprises happen, a locked price + locked date + locked scope creates guaranteed conflict.",
       "clientQuestion": "If any unexpected delays or feedback gaps come up while working toward this fixed date, would you prefer that we shift the launch date or trim non-essential scope to hit the original date?",
       "peerSuggestion": "Use team-focused wording ('keeping our launch on track') and ask the client to rank Quality, Speed, Cost, and Features with no ties."
+    },
+    {
+      "id": "custom-vs-readymade-mismatch",
+      "category": "Fixed Price",
+      "title": "Custom software demand anchored to ready-made tool pricing (e.g., ERP vs basic billing app)",
+      "keywords": ["ready-made", "readymade", "erp", "modules", "custom software", "billing software", "saas", "tally", "vyapar", "cheap", "30k", "20k", "15k", "18k", "fixed price"],
+      "risk": "Clients compare custom multi-module builds against off-the-shelf software prices—leading to wasted hours drafting detailed quotes that get rejected.",
+      "clientQuestion": "Before I map out a full breakdown, are you open to starting with a smaller Phase 1 MVP (3–4 core workflows) or customising a ready-made tool, since full custom builds require a much higher budget than off-the-shelf apps?",
+      "peerSuggestion": "Never spend hours quoting 10+ custom modules at a fixed price. Validate ballpark budget fit and Phase 1 priorities in the first 5 minutes."
     },
     {
       "id": "revision-limit-missing",
@@ -99,6 +108,15 @@
       "risk": "Mind-reading trap: clients say 'do whatever you want' and reject the final build saying they pictured something else.",
       "clientQuestion": "To protect our project momentum, how many initial concepts should we start with—and once we sign off on one direction, can we lock that path before moving into final build?",
       "peerSuggestion": "Split creative and web builds into two locked stages: (1) Concept/Wireframe sign-off, then (2) Final execution/code."
+    },
+    {
+      "id": "actual-users-roles-environment",
+      "category": "Vague Scope",
+      "title": "Missing daily user count, permission roles, or ground/device constraints",
+      "keywords": ["erp", "dashboard", "app", "portal", "admin", "staff", "employees", "roles", "permissions", "rbac", "field", "site", "offline", "mobile", "users", "custom software"],
+      "risk": "A tool built for 3 office laptops breaks completely if 30 field staff use it on budget phones with weak mobile internet, and complex roles dramatically increase scope.",
+      "clientQuestion": "How many people will actually use this daily, what separate permission roles do they need (e.g., admin vs staff), and will they use it on office desktops or mobile phones in low-network areas?",
+      "peerSuggestion": "Always design and scope around the real daily end-user and their device/network constraints—not just the owner's laptop."
     },
     {
       "id": "review-channel-missing",
@@ -144,6 +162,15 @@
       "risk": "Project stalls waiting for text/images, or client demands editable source files and free maintenance after launch.",
       "clientQuestion": "Are final copy, images, and brand assets already ready on your side? Also, do you need final export files only or editable working files—and is this a one-time build or ongoing maintenance?",
       "peerSuggestion": "Confirm asset readiness, source-file ownership, and post-launch hosting/bug warranty upfront so launch week stays stress-free."
+    },
+    {
+      "id": "hidden-recurring-infra-costs",
+      "category": "Assets & Handoff",
+      "title": "Hidden third-party APIs, hosting bills, and post-launch changes left unmentioned",
+      "keywords": ["whatsapp api", "gst", "api", "hosting", "server", "domain", "database", "aws", "cloud", "post-launch", "maintenance", "retainer", "monthly", "deployment", "subscription"],
+      "risk": "Clients assume server hosting, WhatsApp/GST API bills, and post-launch tweaks are free or included in the one-time fee—real work often doubles after deployment.",
+      "clientQuestion": "Just to avoid surprises later: will your company cover recurring third-party costs (domain, hosting, database, WhatsApp/GST APIs) directly, and would you prefer a monthly retainer for post-launch changes and updates?",
+      "peerSuggestion": "Experienced developers separate one-time build cost from ongoing infra bills and post-launch support—custom systems are never 'build once and forget'."
     },
     {
       "id": "frustrated-client-goal-missing",
@@ -192,7 +219,7 @@
       "id": "subjective-or-defensive",
       "title": "Subjective or defensive phrasing triggers pushback",
       "patterns": ["do you like it", "why do you want", "waste my time", "your fault", "because of you", "your delay", "your changes"],
-      "precedent": "Experienced freelancers on r/freelance & HN warn that 'Do you like it?' pulls projects into personal-taste loops, while blunt 'Why?' or blame puts clients on the defensive.",
+      "precedent": "Experienced freelancers warn that 'Do you like it?' pulls projects into personal-taste loops, while blunt 'Why?' or blame puts clients on the defensive.",
       "tip": "Use collective team language ('to keep our project momentum on track') and tie feedback to the target audience.",
       "suggestedRewrite": "To keep our project timeline and momentum on track, does this direction align with what your target audience needs most?"
     },
@@ -201,7 +228,7 @@
       "title": "Avoid giving away the full technical 'How' upfront",
       "minLength": 240,
       "patterns": ["architecture", "step 1", "tech stack", "blueprint", "i will build", "implementation plan", "database table"],
-      "precedent": "Multiple r/freelance and r/consulting threads report prospects taking a freelancer's detailed upfront architecture and handing it to a cheaper vendor.",
+      "precedent": "Multiple freelance threads report prospects taking a freelancer's detailed upfront architecture and handing it to a cheaper vendor.",
       "tip": "Keep discovery 80% focused on the client's problem and goals; save the full technical blueprint for the paid phase.",
       "suggestedRewrite": "Once we align on your core goals and priority features above, I'll map out the detailed technical architecture as our first kickoff milestone."
     },
@@ -209,7 +236,7 @@
       "id": "too-many-questions",
       "title": "Too many questions in one message lowers reply rate",
       "maxQuestionMarks": 3,
-      "precedent": "Sellers on r/Fiverr and r/freelance found that sending 5+ open-ended questions before quoting causes most clients to skip half—or stop replying altogether.",
+      "precedent": "Sellers on Fiverr and r/freelance found that sending 5+ open-ended questions before quoting causes most clients to skip half—or stop replying altogether.",
       "tip": "Use a 2-stage flow: ask only 2–3 quote-critical questions upfront, and save detailed intake for after confirmation.",
       "suggestedRewrite": "Before I put together an accurate quote, could I ask 3 quick questions to confirm scope, target date, and must-have deliverables?"
     }

@@ -2,6 +2,106 @@
   const RULES_URL = './data/assistant-rules.json';
   const MEMORY_KEY = 'briefready_assistant_memory_v1';
 
+  // Built-in Modular Niche Packs (loaded only when user enables them — 100% local)
+  const STARTER_NICHE_PACKS = [
+    {
+      id: 'pack-video-editing',
+      name: 'Video Editing & Reels Pack',
+      category: 'Video Editing',
+      description: 'Raw footage specs, aspect ratio, captions/music rights, and revision limits.',
+      rules: [
+        {
+          id: 'vid-raw-footage-aspect',
+          category: 'Video Editing',
+          title: 'Missing raw footage readiness, aspect ratio, or final video length',
+          keywords: ['video', 'reel', 'reels', 'shorts', 'youtube', 'edit', 'editing', 'footage', 'clip', 'vertical', '4k'],
+          risk: "Clients send unorganised multi-GB drives late or expect both 16:9 YouTube and 9:16 Reels versions for one price.",
+          clientQuestion: 'Are all raw clips already uploaded and ready, what exact output format do you need (9:16 vertical, 16:9 horizontal, or both), and what is the target final duration?',
+          peerSuggestion: 'Always confirm total raw footage length and aspect ratios before quoting — re-cutting 16:9 into 9:16 is extra work.'
+        },
+        {
+          id: 'vid-music-captions-style',
+          category: 'Video Editing',
+          title: 'Unclear captions, B-roll, or copyright-safe music expectations',
+          keywords: ['captions', 'subtitles', 'music', 'bgm', 'b-roll', 'broll', 'effects', 'transitions', 'viral', 'reel', 'video'],
+          risk: 'Trending copyrighted audio gets muted on ads, and custom motion-graphic captions take 3x longer than auto-captions.',
+          clientQuestion: 'Do you have a reference video for pacing and caption style, and should we use licensed copyright-free music so ads or YouTube monetisation never get flagged?',
+          peerSuggestion: 'Lock 1–2 reference links for pacing and motion graphics upfront so "make it engaging" never becomes unlimited re-edits.'
+        },
+        {
+          id: 'vid-rough-cut-lock',
+          category: 'Video Editing',
+          title: 'Client requests story/cut changes after colour grading and sound design',
+          keywords: ['re-edit', 'cut', 'revision', 'music change', 'voiceover', 'script', 'video', 'editing'],
+          risk: 'Changing the script or music track after final polish forces redoing sync, captions, and sound effects from scratch.',
+          clientQuestion: 'Can we lock the rough cut (story, pacing, and music track) first before moving to captions, colour grading, and final polish?',
+          peerSuggestion: 'Split video projects into Rough Cut Sign-Off -> Final Polish so late script changes are billed separately.'
+        }
+      ]
+    },
+    {
+      id: 'pack-design-uiux',
+      name: 'Graphic & UI/UX Design Pack',
+      category: 'Design & UI',
+      description: 'Brand guidelines, print vs digital specs, and Figma-to-dev handoff clarity.',
+      rules: [
+        {
+          id: 'des-brand-kit-missing',
+          category: 'Design & UI',
+          title: 'Brand guidelines, fonts, or high-res logo files not confirmed',
+          keywords: ['logo', 'poster', 'banner', 'brochure', 'branding', 'figma', 'ui', 'ux', 'design', 'thumbnail', 'flyer'],
+          risk: 'Designing from scratch without existing colours, fonts, or vector logos causes rework once the client shares old brand rules.',
+          clientQuestion: 'Do you already have a brand guide (exact colours, fonts, and high-res/vector logo), or should we propose a fresh visual style?',
+          peerSuggestion: 'Ask for vector/PNG logos and paid font licences upfront so you do not get stuck recreating blurry screenshots.'
+        },
+        {
+          id: 'des-print-vs-digital',
+          category: 'Design & UI',
+          title: 'Missing print dimensions, bleed, or export deliverables',
+          keywords: ['print', 'packaging', 'label', 'hoarding', 'standee', 'brochure', 'menu', 'card', 'pdf', 'cmyk', 'banner'],
+          risk: 'Designing for RGB screen when the client needs CMYK print dimensions leads to colour mismatch and full layout redo.',
+          clientQuestion: 'Will this be used strictly on digital screens or printed physically? If printed, could your printer share the exact dimensions, bleed, and colour format (CMYK/PDF)?',
+          peerSuggestion: 'Get printer specs before opening Figma or Illustrator — resizing packaging or menus later wastes hours.'
+        },
+        {
+          id: 'des-figma-handoff-scope',
+          category: 'Design & UI',
+          title: 'Unclear if UI design includes responsive screens, prototype, or coding',
+          keywords: ['figma', 'ui', 'ux', 'wireframe', 'prototype', 'mobile screens', 'desktop', 'app design', 'web design'],
+          risk: 'Clients often assume "website design" includes both mobile + desktop views and live coded pages.',
+          clientQuestion: 'To keep scope crystal clear: does this cover UI screens in Figma only (not frontend coding), and do you need both desktop and mobile responsive layouts?',
+          peerSuggestion: 'Explicitly list screen count, responsive breakpoints, and whether interactive prototyping or coding is excluded.'
+        }
+      ]
+    },
+    {
+      id: 'pack-content-social',
+      name: 'Content & Social Media Pack',
+      category: 'Content & Social',
+      description: 'Tone of voice, SEO/keywords, posting responsibility, and monthly calendar caps.',
+      rules: [
+        {
+          id: 'con-tone-audience-seo',
+          category: 'Content & Social',
+          title: 'Blog, copy, or social brief missing target audience, tone, or SEO keywords',
+          keywords: ['blog', 'article', 'copywriting', 'seo', 'content', 'script', 'caption', 'social media', 'linkedin', 'instagram'],
+          risk: 'Without tone, target reader, or keyword list, drafts get rejected as "not sounding like our brand".',
+          clientQuestion: 'Who is the exact target reader for this content, what tone fits your brand best (casual, authoritative, Hinglish, formal), and are there specific SEO keywords or CTAs to include?',
+          peerSuggestion: 'Request 2 sample posts/articles they already like before writing the first 1,000 words.'
+        },
+        {
+          id: 'con-posting-engagement-boundary',
+          category: 'Content & Social',
+          title: 'Social media brief blurs content creation vs posting, DMs, and paid ads',
+          keywords: ['social media', 'instagram', 'manage page', 'posts per month', 'smm', 'ads', 'meta ads', 'calendar', 'reels'],
+          risk: 'Clients hire for "social media management" and later expect daily DM replies, paid ad management, and on-site shoots for free.',
+          clientQuestion: 'Does this scope cover content creation and scheduling only, or are you also expecting community/DM management and paid ad campaigns?',
+          peerSuggestion: 'Define exact monthly deliverables (e.g., 12 posts + 4 reels) and explicitly exclude ad spend and 24/7 DM replies.'
+        }
+      ]
+    }
+  ];
+
   let rulesData = { quickTags: [], problemRules: [], coachRules: [] };
   let activeCategory = 'All';
   let historyAffinity = {};
@@ -22,7 +122,8 @@
         directCount: 0,
         samples: 0
       },
-      customRules: []
+      customRules: [],
+      enabledPackIds: []
     };
   }
 
@@ -38,7 +139,8 @@
           ...createDefaultMemory().styleStats,
           ...(parsed.styleStats || {})
         },
-        customRules: Array.isArray(parsed.customRules) ? parsed.customRules : []
+        customRules: Array.isArray(parsed.customRules) ? parsed.customRules : [],
+        enabledPackIds: Array.isArray(parsed.enabledPackIds) ? parsed.enabledPackIds : []
       };
     } catch {
       return createDefaultMemory();
@@ -75,7 +177,7 @@
     toast.textContent = message;
     toast.classList.add('is-visible');
     clearTimeout(toast._timer);
-    toast._timer = setTimeout(() => toast.classList.remove('is-visible'), 2500);
+    toast._timer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
   }
 
   function copyText(text) {
@@ -95,8 +197,25 @@
     }
   }
 
+  function getActiveNichePackRules() {
+    const enabled = new Set(memory.enabledPackIds || []);
+    const packRules = [];
+    STARTER_NICHE_PACKS.forEach((pack) => {
+      if (enabled.has(pack.id)) {
+        pack.rules.forEach((r) => {
+          packRules.push({ ...r, packName: pack.name, isPackRule: true });
+        });
+      }
+    });
+    return packRules;
+  }
+
   function getAllProblemRules() {
-    return [...(memory.customRules || []), ...(rulesData.problemRules || [])];
+    return [
+      ...(memory.customRules || []),
+      ...getActiveNichePackRules(),
+      ...(rulesData.problemRules || [])
+    ];
   }
 
   function matchesRuleInText(rule, text) {
@@ -146,7 +265,6 @@
       // Ignore storage read issues
     }
 
-    // Build dynamic category affinity from saved history/drafts
     const affinity = {};
     const allRules = getAllProblemRules();
     collectedBriefs.forEach((brief) => {
@@ -162,14 +280,12 @@
     });
     historyAffinity = affinity;
 
-    // Seed writing style if user hasn't trained it yet
     if (memory.styleStats.samples === 0 && collectedFollowups.length) {
       collectedFollowups.slice(0, 5).forEach((q) => learnWritingStyle(q, false));
       saveMemory();
     }
   }
 
-  // Learns freelancer's writing tone (Concise vs Detailed, Collaborative vs Direct)
   function learnWritingStyle(text, shouldSave = true) {
     const clean = (text || '').trim();
     if (clean.length < 18) return;
@@ -305,40 +421,42 @@
     }
   }
 
+  function refreshAllViews() {
+    renderChips();
+    renderMemoryBar();
+    renderCoachStyleBanner();
+    renderPacksTab();
+    updateFabBadge();
+    const query = document.getElementById('brProblemSearch')?.value || '';
+    renderProblemResults(query);
+  }
+
   function renderMemoryBar() {
     const bar = document.getElementById('brMemoryBar');
     if (!bar) return;
 
     const style = getStyleSummary();
     const topCats = getTopCategories(2);
-    const savedCount = (memory.customRules || []).length;
-    const totalActions =
-      Object.values(memory.ruleUsage || {}).reduce((a, b) => a + b, 0) +
-      (memory.seenBriefSignatures || []).length;
-
+    const totalActiveRules = getAllProblemRules().length;
     const focusText = topCats.length ? topCats.join(', ') : 'Paste a brief to adapt';
-    const customPart = savedCount ? ` · <strong>${savedCount}</strong> saved` : '';
 
     bar.innerHTML = `
       <div class="br-memory-info">
-        <strong>Your Style:</strong> ${escapeHtml(style.label)}<br />
-        <strong>Focus:</strong> ${escapeHtml(focusText)}${customPart}
-        ${totalActions > 0 ? ` · <span>${totalActions} local signals</span>` : ''}
+        <strong>Your Style:</strong> ${escapeHtml(style.label)} · <strong>${totalActiveRules}</strong> active rules<br />
+        <strong>Focus:</strong> ${escapeHtml(focusText)}
       </div>
-      <button type="button" class="br-memory-reset" id="brResetMemory" title="Clear local assistant learning">Reset</button>
+      <button type="button" class="br-memory-reset" id="brResetMemory" title="Clear local assistant learning & packs">Reset</button>
     `;
 
     const resetBtn = bar.querySelector('#brResetMemory');
     if (resetBtn) {
       resetBtn.addEventListener('click', () => {
         memory = createDefaultMemory();
+        activeCategory = 'All';
         saveMemory();
         scanExistingLocalHistory();
-        renderMemoryBar();
-        renderCoachStyleBanner();
-        const q = document.getElementById('brProblemSearch')?.value || '';
-        renderProblemResults(q);
-        showToast('Assistant local memory reset');
+        refreshAllViews();
+        showToast('Assistant local memory & packs reset');
       });
     }
   }
@@ -350,7 +468,6 @@
     banner.innerHTML = `<strong>Adaptive Coach (${escapeHtml(style.label)}):</strong> ${escapeHtml(style.note)}`;
   }
 
-  // Finds BriefReady's existing Client Follow-up Questions box automatically
   function addQuestionToMainSheet(questionText) {
     const clean = (questionText || '').trim();
     if (!clean) return;
@@ -378,6 +495,232 @@
     showToast('Copied! Paste it into your Client Follow-up Questions box');
   }
 
+  // Export local custom rules (or starter template if empty) as a shareable .json Rule Pack
+  function exportRulePack() {
+    const custom = memory.customRules || [];
+    const hasCustom = custom.length > 0;
+
+    const payload = {
+      packName: hasCustom ? 'My BriefReady Rule Pack' : 'Sample Custom Rule Pack (Template)',
+      version: '1.0',
+      exportedAt: new Date().toISOString(),
+      rules: hasCustom
+        ? custom.map(({ id, category, title, keywords, risk, clientQuestion, peerSuggestion }) => ({
+            id,
+            category: category || 'Imported Pack',
+            title,
+            keywords: keywords || [],
+            risk: risk || 'Custom freelancer scope check.',
+            clientQuestion,
+            peerSuggestion: peerSuggestion || 'Imported from local rule pack.'
+          }))
+        : [
+            {
+              id: 'template-sample-1',
+              category: 'Custom Pack',
+              title: 'Example: Client asks for source files at the last minute',
+              keywords: ['source file', 'editable', 'raw file', 'psd', 'figma'],
+              risk: 'Source files are often charged separately from final export deliverables.',
+              clientQuestion: 'Do you need final export files only, or should we also include editable source files in this scope?',
+              peerSuggestion: 'Edit this JSON file to add your own niche rules, then import it back into BriefReady.'
+            }
+          ]
+    };
+
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = hasCustom ? 'briefready-my-rule-pack.json' : 'briefready-rule-pack-template.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+    showToast(
+      hasCustom
+        ? `Exported ${custom.length} rules to .json`
+        : 'Downloaded starter .json template — edit & re-import anytime'
+    );
+  }
+
+  // Import a .json Rule Pack locally (no server required)
+  function importRulePackFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result || ''));
+        const rawList = Array.isArray(parsed)
+          ? parsed
+          : Array.isArray(parsed.rules)
+          ? parsed.rules
+          : Array.isArray(parsed.problemRules)
+          ? parsed.problemRules
+          : null;
+
+        if (!rawList || !rawList.length) {
+          showToast('Invalid rule pack — expected a "rules" array in JSON');
+          return;
+        }
+
+        const packName =
+          (!Array.isArray(parsed) && typeof parsed.packName === 'string' && parsed.packName.trim()) ||
+          file.name.replace(/\.json$/i, '');
+
+        const existingKeys = new Set(
+          (memory.customRules || []).map(
+            (r) => `${String(r.title || '').toLowerCase()}::${String(r.clientQuestion || '').toLowerCase()}`
+          )
+        );
+
+        let addedCount = 0;
+        rawList.forEach((item, idx) => {
+          if (!item || typeof item.title !== 'string' || typeof item.clientQuestion !== 'string') {
+            return;
+          }
+          const title = item.title.trim();
+          const clientQuestion = item.clientQuestion.trim();
+          if (!title || !clientQuestion) return;
+
+          const dedupeKey = `${title.toLowerCase()}::${clientQuestion.toLowerCase()}`;
+          if (existingKeys.has(dedupeKey)) return;
+          existingKeys.add(dedupeKey);
+
+          const keywords = Array.isArray(item.keywords)
+            ? item.keywords.map((k) => String(k).trim().toLowerCase()).filter(Boolean)
+            : title
+                .toLowerCase()
+                .split(/\s+/)
+                .filter((w) => w.length >= 3);
+
+          memory.customRules.unshift({
+            id: 'imported-' + Date.now() + '-' + idx,
+            category: (typeof item.category === 'string' && item.category.trim()) || 'Imported Pack',
+            packName,
+            isCustom: true,
+            title,
+            keywords,
+            risk:
+              (typeof item.risk === 'string' && item.risk.trim()) ||
+              `Imported from ${packName}.`,
+            clientQuestion,
+            peerSuggestion:
+              (typeof item.peerSuggestion === 'string' && item.peerSuggestion.trim()) ||
+              `From local rule pack: ${packName}.`
+          });
+          addedCount += 1;
+        });
+
+        if (addedCount === 0) {
+          showToast('No new rules added (already imported or invalid format)');
+          return;
+        }
+
+        saveMemory();
+        refreshAllViews();
+        showToast(`Imported ${addedCount} rule${addedCount > 1 ? 's' : ''} from "${packName}"`);
+      } catch {
+        showToast('Could not read JSON file — please check file syntax');
+      }
+    };
+
+    reader.readAsText(file);
+  }
+
+  function renderPacksTab() {
+    const container = document.getElementById('brPacksContainer');
+    if (!container) return;
+
+    const coreCount = (rulesData.problemRules || []).length;
+    const enabledSet = new Set(memory.enabledPackIds || []);
+    const activeNicheCount = getActiveNichePackRules().length;
+    const customCount = (memory.customRules || []).length;
+
+    const nicheCardsHtml = STARTER_NICHE_PACKS.map((pack) => {
+      const isOn = enabledSet.has(pack.id);
+      return `
+        <div class="br-pack-card ${isOn ? 'is-enabled' : ''}">
+          <div class="br-pack-meta">
+            <h4>${escapeHtml(pack.name)} (${pack.rules.length})</h4>
+            <p>${escapeHtml(pack.description)}</p>
+          </div>
+          <button
+            type="button"
+            class="br-btn ${isOn ? 'br-btn-primary' : ''}"
+            data-toggle-pack="${escapeHtml(pack.id)}"
+          >
+            ${isOn ? 'Active ✓' : '+ Enable'}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="br-pack-summary">
+        <strong>Modular Rule Engine (100% Local):</strong><br />
+        <strong>${coreCount}</strong> Core Universal Rules ·
+        <strong>${activeNicheCount}</strong> Niche Pack Rules ·
+        <strong>${customCount}</strong> Custom / Imported Rules
+      </div>
+
+      <div class="br-pack-section-title">Optional Niche Rule Packs</div>
+      ${nicheCardsHtml}
+
+      <div class="br-pack-io-box">
+        <h4>Import / Export Local Rule Packs (.json)</h4>
+        <p>
+          Share your playbook with teammates or load community JSON packs for any freelance niche — everything stays 100% inside your browser.
+        </p>
+        <div class="br-card-actions">
+          <button type="button" class="br-btn br-btn-primary" id="brImportPackBtn">Import .json Pack</button>
+          <button type="button" class="br-btn" id="brExportPackBtn">Export My Pack (.json)</button>
+        </div>
+        <input type="file" id="brImportPackInput" accept=".json,application/json" hidden />
+      </div>
+    `;
+
+    container.querySelectorAll('button[data-toggle-pack]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const packId = btn.getAttribute('data-toggle-pack');
+        const pack = STARTER_NICHE_PACKS.find((p) => p.id === packId);
+        if (!pack) return;
+
+        const list = memory.enabledPackIds || [];
+        if (list.includes(packId)) {
+          memory.enabledPackIds = list.filter((id) => id !== packId);
+          if (activeCategory === pack.category) activeCategory = 'All';
+          showToast(`Disabled ${pack.name}`);
+        } else {
+          memory.enabledPackIds = [...list, packId];
+          showToast(`Enabled ${pack.name} (+${pack.rules.length} rules)`);
+        }
+
+        saveMemory();
+        refreshAllViews();
+      });
+    });
+
+    const importBtn = container.querySelector('#brImportPackBtn');
+    const fileInput = container.querySelector('#brImportPackInput');
+    const exportBtn = container.querySelector('#brExportPackBtn');
+
+    if (importBtn && fileInput) {
+      importBtn.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files[0]) {
+          importRulePackFile(fileInput.files[0]);
+          fileInput.value = '';
+        }
+      });
+    }
+
+    if (exportBtn) {
+      exportBtn.addEventListener('click', exportRulePack);
+    }
+  }
+
   function buildUI() {
     const fab = document.createElement('button');
     fab.type = 'button';
@@ -397,7 +740,7 @@
       <div class="br-assistant-header">
         <div>
           <h2>Smart Rule-Based Assistant</h2>
-          <p>Adapts locally to your past briefs, style & peer rules</p>
+          <p>Universal rules + modular local packs — zero AI, zero server</p>
         </div>
         <button type="button" class="br-assistant-close" id="brAssistantClose" aria-label="Close">&times;</button>
       </div>
@@ -405,8 +748,9 @@
       <div class="br-memory-bar" id="brMemoryBar"></div>
 
       <div class="br-assistant-tabs">
-        <button type="button" class="br-assistant-tab is-active" data-tab="search">Smart Suggestions</button>
+        <button type="button" class="br-assistant-tab is-active" data-tab="search">Suggestions</button>
         <button type="button" class="br-assistant-tab" data-tab="coach">Question Coach</button>
+        <button type="button" class="br-assistant-tab" data-tab="packs">Rule Packs</button>
       </div>
 
       <div class="br-assistant-body">
@@ -416,7 +760,7 @@
             type="text"
             class="br-search-input"
             id="brProblemSearch"
-            placeholder="Search a client problem (e.g., fixed price, make it pop, agency, silent, ASAP)..."
+            placeholder="Search a client problem (e.g., ready-made, ERP, fixed price, agency, ASAP)..."
           />
           <div class="br-chip-row" id="brChipRow"></div>
           <div id="brProblemResults"></div>
@@ -447,6 +791,11 @@
 
           <div id="brCoachFeedback"></div>
         </section>
+
+        <!-- TAB 3: MODULAR LOCAL RULE PACKS -->
+        <section class="br-panel" id="brPanelPacks">
+          <div id="brPacksContainer"></div>
+        </section>
       </div>
     `;
 
@@ -458,10 +807,7 @@
       scanExistingLocalHistory();
       const chatInput = document.getElementById('chat-input');
       if (chatInput) currentBriefText = chatInput.value || '';
-      renderMemoryBar();
-      renderCoachStyleBanner();
-      const searchInput = document.getElementById('brProblemSearch');
-      renderProblemResults(searchInput ? searchInput.value : '');
+      refreshAllViews();
 
       backdrop.classList.add('is-open');
       drawer.classList.add('is-open');
@@ -487,6 +833,7 @@
         tabBtn.classList.add('is-active');
         drawer.querySelector('#brPanelSearch').classList.toggle('is-active', target === 'search');
         drawer.querySelector('#brPanelCoach').classList.toggle('is-active', target === 'coach');
+        drawer.querySelector('#brPanelPacks').classList.toggle('is-active', target === 'packs');
       });
     });
 
@@ -561,11 +908,7 @@
 
       titleInput.value = '';
       kwInput.value = '';
-      renderChips();
-      renderMemoryBar();
-      renderCoachStyleBanner();
-      updateFabBadge();
-      renderProblemResults(searchInput.value);
+      refreshAllViews();
       showToast('Saved to your personal playbook');
     });
   }
@@ -575,10 +918,20 @@
     if (!chipRow) return;
 
     const tags = ['All'];
-    if ((memory.customRules || []).length > 0) tags.push('My Playbook');
+    const allRules = getAllProblemRules();
+
+    // Add custom & active niche categories first so they are easy to spot
+    allRules.forEach((r) => {
+      if ((r.isCustom || r.isPackRule) && r.category && !tags.includes(r.category)) {
+        tags.push(r.category);
+      }
+    });
+
     (rulesData.quickTags || []).forEach((t) => {
       if (!tags.includes(t)) tags.push(t);
     });
+
+    if (!tags.includes(activeCategory)) activeCategory = 'All';
 
     chipRow.innerHTML = tags
       .map(
@@ -609,7 +962,13 @@
 
     if (rule.isCustom) {
       score += 35;
-      reasons.push({ text: 'Your Saved Style', cls: 'br-badge-custom' });
+      reasons.push({
+        text: rule.packName ? `Pack: ${rule.packName}` : 'Your Saved Style',
+        cls: 'br-badge-custom'
+      });
+    } else if (rule.isPackRule) {
+      score += 18;
+      reasons.push({ text: 'Niche Pack', cls: 'br-badge-custom' });
     }
 
     const usage = memory.ruleUsage[rule.id] || 0;
@@ -666,7 +1025,7 @@
 
     if (!filtered.length) {
       container.innerHTML =
-        '<div class="br-empty">No matching scenario found. Try keywords like <strong>fixed price</strong>, <strong>ASAP</strong>, <strong>revisions</strong>, <strong>agency</strong>, or <strong>make it pop</strong>.</div>';
+        '<div class="br-empty">No matching scenario found. Try keywords like <strong>ready-made</strong>, <strong>ERP</strong>, <strong>fixed price</strong>, <strong>ASAP</strong>, or enable a Niche Pack in the <strong>Rule Packs</strong> tab.</div>';
       return;
     }
 
@@ -693,12 +1052,12 @@
             <p class="br-card-risk"><strong>Hidden Risk:</strong> ${escapeHtml(rule.risk)}</p>
 
             <div class="br-question-box">
-              <span class="br-question-label">${rule.isCustom ? 'Your Saved Question' : 'Peer-Tested Client Question'}</span>
+              <span class="br-question-label">${rule.isCustom ? 'Your Saved / Imported Question' : 'Peer-Tested Client Question'}</span>
               ${escapeHtml(rule.clientQuestion)}
             </div>
 
             <div class="br-peer-box">
-              <strong>${rule.isCustom ? 'Personal Note:' : 'Real Freelancer Tip:'}</strong> ${escapeHtml(rule.peerSuggestion)}
+              <strong>${rule.isCustom ? 'Rule Note:' : 'Real Freelancer Tip:'}</strong> ${escapeHtml(rule.peerSuggestion)}
             </div>
 
             <div class="br-card-actions">
@@ -733,11 +1092,8 @@
         } else if (action === 'delete') {
           memory.customRules = (memory.customRules || []).filter((r) => r.id !== id);
           saveMemory();
-          renderChips();
-          renderMemoryBar();
-          updateFabBadge();
-          renderProblemResults(rawQuery);
-          showToast('Removed from your playbook');
+          refreshAllViews();
+          showToast('Removed from your local rules');
         }
       });
     });
@@ -844,7 +1200,6 @@
     });
   }
 
-  // Hooks into BriefReady's main workspace inputs passively (read-only observation)
   function attachWorkspaceObservers() {
     const chatInput = document.getElementById('chat-input');
     if (chatInput) {
@@ -854,7 +1209,6 @@
         briefLearnTimer = setTimeout(() => learnFromCurrentBrief(chatInput.value), 350);
       });
 
-      // Also catch sample button clicks that programmatically update chatInput.value
       const sampleBar = document.getElementById('sample-buttons');
       if (sampleBar) {
         sampleBar.addEventListener('click', () => {
@@ -885,11 +1239,7 @@
 
       scanExistingLocalHistory();
       attachWorkspaceObservers();
-      renderChips();
-      renderMemoryBar();
-      renderCoachStyleBanner();
-      updateFabBadge();
-      renderProblemResults('');
+      refreshAllViews();
       runQuestionCoach('');
     } catch (err) {
       const container = document.getElementById('brProblemResults');
