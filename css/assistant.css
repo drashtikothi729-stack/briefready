@@ -341,3 +341,153 @@
   opacity: 1;
   transform: translateX(-50%) translateY(0);
 }
+/* Live Match Count Pill on Floating Button */
+.br-fab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #f59e0b;
+  color: #1c1b18;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.br-fab-count[hidden] {
+  display: none;
+}
+
+/* Adaptive Memory Strip */
+.br-memory-bar {
+  padding: 10px 20px;
+  background: #f1eee6;
+  border-bottom: 1px solid #e6e2d8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  color: #4a4740;
+}
+
+.br-memory-info {
+  line-height: 1.45;
+}
+
+.br-memory-info strong {
+  color: #1c1b18;
+}
+
+.br-memory-reset {
+  flex-shrink: 0;
+  padding: 4px 9px;
+  border: 1px solid #d8d3c8;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #6b675e;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.br-memory-reset:hover {
+  background: #1c1b18;
+  color: #ffffff;
+  border-color: #1c1b18;
+}
+
+/* Smart Context Badges */
+.br-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.br-badge-row .br-badge {
+  margin-bottom: 0;
+}
+
+.br-badge-match {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.br-badge-history {
+  background: #e0e7ff;
+  color: #3730a3;
+}
+
+.br-badge-custom {
+  background: #f3e8ff;
+  color: #6b21a8;
+}
+
+.br-btn-subtle {
+  margin-left: auto;
+  border-color: transparent;
+  background: transparent;
+  color: #78736a;
+  font-weight: 500;
+}
+
+.br-btn-subtle:hover {
+  background: #f1eee6;
+  color: #1c1b18;
+}
+
+/* Personal Style Banner & Save Playbook Box */
+.br-style-card {
+  background: #ffffff;
+  border: 1px solid #e6e2d8;
+  border-left: 3px solid #1c1b18;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #4a4740;
+}
+
+.br-save-box {
+  background: #ffffff;
+  border: 1px dashed #cfc9bc;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 12px 0 16px;
+}
+
+.br-save-box h4 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1c1b18;
+}
+
+.br-save-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.br-save-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #d8d3c8;
+  border-radius: 8px;
+  background: #f8f7f3;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: #1c1b18;
+  outline: none;
+}
+
+.br-save-input:focus {
+  border-color: #1c1b18;
+  background: #ffffff;
+}
