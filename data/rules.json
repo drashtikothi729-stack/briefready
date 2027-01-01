@@ -278,5 +278,107 @@
     "brandAssets": [
       "\\b(figma|brand guidelines?|existing logo|copy ready|wcag|accessibility|mobile[- ]first|responsive|shopify|wordpress|webflow|react|next\\.?js|out of scope|ios|android)\\b"
     ]
+  },
+    ,
+  "techScope": {
+    "techProjectIds": ["website", "ecommerce", "webapp", "mobile-app"],
+    "mentionedTech": [
+      { "label": "React", "category": "Frontend", "layer": "frontend", "keywords": ["react", "reactjs", "react.js"] },
+      { "label": "Next.js", "category": "Frontend", "layer": "frontend", "keywords": ["next.js", "nextjs"] },
+      { "label": "Vue.js", "category": "Frontend", "layer": "frontend", "keywords": ["vue", "vuejs", "vue.js"] },
+      { "label": "Angular", "category": "Frontend", "layer": "frontend", "keywords": ["angular"] },
+      { "label": "HTML / CSS", "category": "Frontend", "layer": "frontend", "keywords": ["html", "css", "tailwind", "tailwindcss", "bootstrap"] },
+      { "label": "JavaScript", "category": "Language", "layer": "frontend", "keywords": ["javascript", "vanilla js"] },
+      { "label": "TypeScript", "category": "Language", "layer": "frontend", "keywords": ["typescript"] },
+      { "label": "Node.js", "category": "Backend", "layer": "backend", "keywords": ["node.js", "nodejs", "express", "nestjs"] },
+      { "label": "Python", "category": "Backend", "layer": "backend", "keywords": ["python", "django", "fastapi", "flask"] },
+      { "label": "PHP / Laravel", "category": "Backend", "layer": "backend", "keywords": ["php", "laravel"] },
+      { "label": "Java / Spring", "category": "Backend", "layer": "backend", "keywords": ["java", "spring boot"] },
+      { "label": "Go", "category": "Backend", "layer": "backend", "keywords": ["golang"] },
+      { "label": "Flutter", "category": "Mobile", "layer": "mobile", "keywords": ["flutter", "dart"] },
+      { "label": "React Native", "category": "Mobile", "layer": "mobile", "keywords": ["react native"] },
+      { "label": "iOS / Swift", "category": "Mobile", "layer": "mobile", "keywords": ["ios", "swift", "swiftui"] },
+      { "label": "Android / Kotlin", "category": "Mobile", "layer": "mobile", "keywords": ["android", "kotlin"] },
+      { "label": "Shopify", "category": "Platform", "layer": "platform", "keywords": ["shopify"] },
+      { "label": "WordPress", "category": "Platform", "layer": "platform", "keywords": ["wordpress", "woocommerce"] },
+      { "label": "Webflow", "category": "Platform", "layer": "platform", "keywords": ["webflow"] },
+      { "label": "PostgreSQL / SQL", "category": "Database", "layer": "database", "keywords": ["postgresql", "postgres", "mysql", "sql"] },
+      { "label": "MongoDB", "category": "Database", "layer": "database", "keywords": ["mongodb", "mongo"] },
+      { "label": "Firebase", "category": "Backend / DB", "layer": "database", "keywords": ["firebase", "firestore"] },
+      { "label": "Supabase", "category": "Backend / DB", "layer": "database", "keywords": ["supabase"] },
+      { "label": "Stripe", "category": "Payments", "layer": "payments", "keywords": ["stripe"] },
+      { "label": "Razorpay", "category": "Payments", "layer": "payments", "keywords": ["razorpay"] },
+      { "label": "PayPal", "category": "Payments", "layer": "payments", "keywords": ["paypal"] }
+    ],
+    "impliedModules": [
+      {
+        "name": "User Authentication & Roles",
+        "category": "Auth",
+        "triggers": ["login", "signup", "sign up", "authentication", "user accounts", "member area", "portal"]
+      },
+      {
+        "name": "Payment Gateway & Webhooks",
+        "category": "Payments",
+        "triggers": ["checkout", "payment integration", "payments", "subscription", "billing", "cart", "e-commerce", "ecommerce", "online store"]
+      },
+      {
+        "name": "Admin Panel & CRUD Management",
+        "category": "Backend",
+        "triggers": ["admin panel", "dashboard", "crm", "manage users", "inventory", "cms"]
+      },
+      {
+        "name": "Booking Calendar & Notifications",
+        "category": "Backend",
+        "triggers": ["booking system", "appointments", "scheduling", "calendar sync", "more bookings"]
+      },
+      {
+        "name": "Third-Party API Integration",
+        "category": "Integration",
+        "triggers": ["api integration", "webhook", "sync", "third-party", "crm integration"]
+      },
+      {
+        "name": "Lead Capture & Email Forms",
+        "category": "Frontend",
+        "triggers": ["contact form", "generate leads", "newsletter", "waitlist", "email sequence"]
+      },
+      {
+        "name": "Content & Blog CMS",
+        "category": "Content",
+        "triggers": ["blog", "articles", "case studies", "portfolio"]
+      },
+      {
+        "name": "Technical SEO & Performance",
+        "category": "Optimization",
+        "triggers": ["seo setup", "seo", "google ranking", "search traffic"]
+      },
+      {
+        "name": "Responsive & Accessible UI",
+        "category": "Frontend",
+        "triggers": ["responsive", "mobile-first", "mobile first", "wcag", "accessibility"]
+      }
+    ],
+    "stackRecommendations": {
+      "website": [
+        { "layer": "frontend", "layerLabel": "Frontend / Builder", "options": "HTML/CSS + JS, Next.js, or Webflow / WordPress" },
+        { "layer": "hosting", "layerLabel": "Hosting & Forms", "options": "Netlify, Vercel, or Cloudflare Pages" }
+      ],
+      "ecommerce": [
+        { "layer": "platform", "layerLabel": "Storefront Platform", "options": "Shopify, WooCommerce, or Next.js + Headless CMS" },
+        { "layer": "payments", "layerLabel": "Payment Gateway", "options": "Stripe, Razorpay, or PayPal" }
+      ],
+      "webapp": [
+        { "layer": "frontend", "layerLabel": "Frontend", "options": "React / Next.js or Vue with TypeScript" },
+        { "layer": "backend", "layerLabel": "Backend API", "options": "Node.js (Express/NestJS) or Python (FastAPI/Django)" },
+        { "layer": "database", "layerLabel": "Database & Auth", "options": "PostgreSQL (Supabase) or Firebase" }
+      ],
+      "mobile-app": [
+        { "layer": "mobile", "layerLabel": "App Framework", "options": "Flutter or React Native (cross-platform), Swift / Kotlin (native)" },
+        { "layer": "database", "layerLabel": "Backend & Auth", "options": "Firebase, Supabase, or REST/GraphQL API" }
+      ],
+      "default": [
+        { "layer": "frontend", "layerLabel": "Frontend", "options": "HTML/CSS/JS or React" },
+        { "layer": "backend", "layerLabel": "Backend / Database", "options": "Node.js + PostgreSQL, Supabase, or Firebase" }
+      ]
+    }
   }
 }
