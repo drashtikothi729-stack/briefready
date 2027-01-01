@@ -9,24 +9,31 @@
 })(typeof window !== 'undefined' ? window : globalThis, function () {
   'use strict';
 
+  const KIND_PRIORITY = {
+    critical: 3,
+    vague: 2,
+    confirmed: 1
+  };
+
   function escapeRegex(str) {
-    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
 
   function buildPhraseRegex(phrase) {
     const trimmed = String(phrase || '').trim();
+    if (!trimmed) return null;
     const escaped = escapeRegex(trimmed);
     const start = /^\w/.test(trimmed) ? '\\b' : '';
     const end = /\w$/.test(trimmed) ? '\\b' : '';
     return new RegExp(`${start}${escaped}${end}`, 'gi');
   }
 
-  function collectUnique(list, value, seen) {
-    const clean = String(value || '').trim();
-    const key = clean.toLowerCase();
-    if (clean && !seen.has(key)) {
-      seen.add(key);
-      list.push(clean);
+  function safeRegex(pattern) {
+    try {
+      return new RegExp(pattern, 'gi');
+    } catch (err) {
+      console.warn('Invalid regex pattern in rules.json:', pattern, err);
+      return null;
     }
   }
 
@@ -36,184 +43,642 @@
     return trimmed.split(/\s+/).length;
   }
 
-  function estimateReadTimeSeconds(wordCount) {
-    if (!wordCount || wordCount <= 0) return 0;
-    return Math.ceil((wordCount / 200) * 60);
-  }
-
-  function evaluateRule(rule, text, wordCount) {
-    const matches = [];
+  function uniqueLabels(items, limit) {
     const seen = new Set();
-    let passed = false;
-    let detail = '';
+    const out = [];
+    for (const item of items) {
+      const value = String(item || '').trim();
+      const key = value.toLowerCase();
+      if (value && !seen.has(key)) {
+        seen.add(key);
+        out.push(value);
+      }
+      if (limit && out.length >= limit) break;
+    }
+    return out;
+  }
 
-    if (rule.type === 'keywords_any') {
-      for (const keyword of rule.keywords || []) {
-        const hit = text.match(buildPhraseRegex(keyword));
+  function formatQuotedList(items, limit = 3) {
+    const list = uniqueLabels(items, limit).map((item) => `'${item}'`);
+    if (list.length === 0) return '';
+    if (list.length === 1) return list[0];
+    if (list.length === 2) return `${list[0]} & ${list[1]}`;
+    return `${list.slice(0, -1).join(', ')}, and ${list[list.length - 1]}`;
+  }
+
+  function collectPhraseMatches(text, entries, defaultKind) {
+    const matches = [];
+    for (const entry of entries || []) {
+      const phrase = typeof entry === 'string' ? entry : entry && entry.phrase;
+      if (!phrase) continue;
+      const regex = buildPhraseRegex(phrase);
+      if (!regex) continue;
+
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        if (!match[0]) break;
+        matches.push({
+          start: match.index,
+          end: match.index + match[0].length,
+          text: match[0],
+          phrase: String(phrase).toLowerCase(),
+          category: (entry && entry.category) || 'scope',
+          kind: (entry && entry.kind) || defaultKind || 'vague',
+          question: (entry && entry.question) || ''
+        });
+      }
+    }
+    return matches;
+  }
+
+  function collectPatternMatches(text, patterns, category, kind) {
+    const matches = [];
+    for (const pattern of patterns || []) {
+      const regex = safeRegex(pattern);
+      if (!regex) continue;
+
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        if (!match[0]) break;
+        matches.push({
+          start: match.index,
+          end: match.index + match[0].length,
+          text: match[0],
+          category: category || 'general',
+          kind: kind || 'confirmed'
+        });
+      }
+    }
+    return matches;
+  }
+
+  /* Keeps longest, highest-priority non-overlapping spans */
+  function resolveOverlaps(candidates) {
+    const sorted = [...candidates].sort((a, b) => {
+      const lenDiff = (b.end - b.start) - (a.end - a.start);
+      if (lenDiff !== 0) return lenDiff;
+      const prioDiff = (KIND_PRIORITY[b.kind] || 0) - (KIND_PRIORITY[a.kind] || 0);
+      if (prioDiff !== 0) return prioDiff;
+      return a.start - b.start;
+    });
+
+    const chosen = [];
+    for (const cand of sorted) {
+      const overlaps = chosen.some((c) => cand.start < c.end && cand.end > c.start);
+      if (!overlaps) {
+        chosen.push(cand);
+      }
+    }
+    return chosen.sort((a, b) => a.start - b.start);
+  }
+
+  function detectProjectType(text, projectTypes) {
+    for (const type of projectTypes || []) {
+      for (const kw of type.keywords || []) {
+        const regex = buildPhraseRegex(kw);
+        if (!regex) continue;
+        const hit = regex.exec(text);
         if (hit && hit[0]) {
-          collectUnique(matches, hit[0], seen);
+          return {
+            id: type.id,
+            label: type.label || hit[0].toLowerCase(),
+            keyword: hit[0],
+            start: hit.index,
+            end: hit.index + hit[0].length,
+            coreSummary: type.coreSummary || `Building a ${type.label || 'project'} for the client.`
+          };
         }
       }
-      passed = matches.length > 0;
-      detail = passed
-        ? `Found: ${matches.slice(0, 4).join(', ')}`
-        : 'Not detected yet in your brief.';
-    } else if (rule.type === 'regex_any') {
-      for (const pattern of rule.patterns || []) {
-        try {
-          const regex = new RegExp(pattern, 'gi');
-          const hits = text.match(regex) || [];
-          for (const hit of hits) {
-            collectUnique(matches, hit, seen);
-          }
-        } catch (err) {
-          console.warn(`Invalid regex in rule "${rule.id}":`, pattern, err);
-        }
-      }
-      passed = matches.length > 0;
-      detail = passed
-        ? `Detected: ${matches.slice(0, 4).join(', ')}`
-        : 'No matching detail found in your brief.';
-    } else if (rule.type === 'min_words') {
-      const minWords = Number(rule.value) || 0;
-      passed = wordCount >= minWords;
-      detail = passed
-        ? `${wordCount} words meets the ${minWords}-word minimum.`
-        : `${wordCount} words so far — aim for at least ${minWords} words.`;
-    } else if (rule.type === 'avoid_phrases') {
-      if (wordCount === 0) {
-        passed = false;
-        detail = 'Add brief text to check for vague wording.';
-      } else {
-        for (const phrase of rule.phrases || []) {
-          const hit = text.match(buildPhraseRegex(phrase));
-          if (hit && hit[0]) {
-            collectUnique(matches, hit[0], seen);
-          }
-        }
-        const maxAllowed = Number(rule.maxAllowed) || 0;
-        passed = matches.length <= maxAllowed;
-        detail = passed
-          ? 'No vague filler phrases detected.'
-          : `Flagged wording: ${matches.join(', ')}`;
-      }
-    } else {
-      detail = `Unknown rule type "${rule.type}".`;
     }
+    return null;
+  }
 
+  function getSectionMeta(rulesConfig, key, fallbackTitle) {
+    const configured = (rulesConfig && rulesConfig.sections && rulesConfig.sections[key]) || {};
     return {
-      id: rule.id,
-      category: rule.category,
-      title: rule.title,
-      severity: rule.severity || 'info',
-      weight: Number(rule.weight) || 0,
-      passed,
-      earned: passed ? Number(rule.weight) || 0 : 0,
-      description: rule.description || '',
-      fix: rule.fix || '',
-      example: rule.example || '',
-      matches,
-      detail
+      title: configured.title || fallbackTitle,
+      confirmedLabel: configured.confirmedLabel || 'Confirmed',
+      unclearLabel: configured.unclearLabel || 'Unclear',
+      missingLabel: configured.missingLabel || 'Missing'
     };
   }
 
-  function analyze(briefText, rulesConfig) {
-    const text = String(briefText || '');
+  function analyze(rawText, rulesConfig) {
+    const text = String(rawText || '');
+    const config = rulesConfig || {};
+    const patterns = config.patterns || {};
     const wordCount = countWords(text);
-    const rules = (rulesConfig && rulesConfig.rules) || [];
-    const thresholds = Object.assign(
-      { ready: 80, needsWork: 50 },
-      (rulesConfig && rulesConfig.thresholds) || {}
-    );
 
-    const results = rules.map((rule) => evaluateRule(rule, text, wordCount));
-    const maxScore = results.reduce((sum, r) => sum + r.weight, 0);
-    const earnedScore = results.reduce((sum, r) => sum + r.earned, 0);
-    const score = maxScore > 0 ? Math.round((earnedScore / maxScore) * 100) : 0;
-
-    const passedCount = results.filter((r) => r.passed).length;
-    const failedCount = results.length - passedCount;
-    const criticalMissing = results.filter((r) => !r.passed && r.severity === 'critical').length;
-
-    let status = 'incomplete';
-    let statusLabel = 'Not Ready';
-    let summary = 'Key fundamentals are missing. Fill in the highlighted sections before kicking off.';
-
-    if (score >= thresholds.ready && criticalMissing === 0) {
-      status = 'ready';
-      statusLabel = 'Ready to Start';
-      summary = failedCount === 0
-        ? 'Every readiness check passed. This brief is clear to hand off.'
-        : 'All critical requirements are covered. Fix the remaining suggestions for extra clarity.';
-    } else if (score >= thresholds.needsWork || (score >= thresholds.ready && criticalMissing > 0)) {
-      status = 'needs-work';
-      statusLabel = criticalMissing > 0 ? 'Needs Revision (Critical)' : 'Needs Revision';
-      summary = criticalMissing > 0
-        ? `${criticalMissing} critical item(s) are still missing despite a solid overall score.`
-        : 'Good foundation, but a few gaps remain that could cause rework later.';
+    if (!text.trim()) {
+      return {
+        highlights: [],
+        diagnostics: { chips: [] },
+        summary: { confirmed: 0, unclear: 0, missing: 0 },
+        sections: [],
+        checklist: [],
+        followupMessage: ''
+      };
     }
 
-    return {
-      score,
-      maxScore,
-      status,
-      statusLabel,
-      wordCount,
-      readTimeSeconds: estimateReadTimeSeconds(wordCount),
-      passedCount,
-      failedCount,
-      criticalMissing,
-      results,
-      summary
-    };
-  }
+    const projectType = detectProjectType(text, config.projectTypes);
 
-  function generateReportText(briefText, analysis) {
-    const lines = [
-      'BRIEFREADY READINESS REPORT',
-      '===========================',
-      `Score: ${analysis.score} / 100 (${analysis.statusLabel})`,
-      `Words: ${analysis.wordCount} | Passed: ${analysis.passedCount}/${analysis.results.length} | Critical missing: ${analysis.criticalMissing}`,
-      `Summary: ${analysis.summary}`,
-      '',
-      'CHECKLIST BREAKDOWN',
-      '-------------------'
+    /* Collect flagged phrases & concrete details */
+    const vagueCandidates = collectPhraseMatches(text, config.vaguePhrases, 'vague');
+    const criticalCandidates = collectPhraseMatches(text, config.criticalMarkers, 'critical');
+
+    const deliverableHits = collectPatternMatches(text, patterns.deliverables, 'scope', 'confirmed');
+    const timelineConcreteHits = collectPatternMatches(text, patterns.timelineConcrete, 'timeline', 'confirmed');
+    const timelineUnclearHits = collectPatternMatches(text, patterns.timelineUnclear, 'timeline', 'critical');
+    const budgetConcreteHits = collectPatternMatches(text, patterns.budgetConcrete, 'budget', 'confirmed');
+    const budgetUnclearHits = collectPatternMatches(text, patterns.budgetUnclear, 'budget', 'critical');
+    const goalConcreteHits = collectPatternMatches(text, patterns.goalConcrete, 'goal', 'confirmed');
+    const audienceHits = collectPatternMatches(text, patterns.audienceConcrete, 'audience', 'confirmed');
+    const brandAssetHits = collectPatternMatches(text, patterns.brandAssets, 'audience', 'confirmed');
+
+    /* Build clean non-overlapping inline highlights */
+    const highlightPool = [
+      ...criticalCandidates,
+      ...vagueCandidates
     ];
 
-    for (const r of analysis.results) {
-      const marker = r.passed ? '[PASS]' : r.severity === 'critical' ? '[CRITICAL]' : '[FIX]';
-      lines.push(`${marker} ${r.title} (${r.earned}/${r.weight} pts) — ${r.detail}`);
-      if (!r.passed && r.fix) {
-        lines.push(`       Fix: ${r.fix}`);
+    if (projectType) {
+      highlightPool.push({
+        start: projectType.start,
+        end: projectType.end,
+        text: projectType.keyword,
+        kind: 'confirmed',
+        category: 'goal'
+      });
+    }
+    highlightPool.push(...timelineConcreteHits, ...budgetConcreteHits);
+
+    const highlights = resolveOverlaps(highlightPool).map((span) => ({
+      start: span.start,
+      end: span.end,
+      kind: span.kind
+    }));
+
+    /* Resolve non-overlapping vague & critical phrase lists for counts and messages */
+    const flaggedSpans = resolveOverlaps([...criticalCandidates, ...vagueCandidates]);
+    const activeVague = flaggedSpans.filter((s) => s.kind === 'vague');
+    const activeCritical = flaggedSpans.filter((s) => s.kind === 'critical');
+
+    const scopeFlags = flaggedSpans.filter((s) => s.category === 'scope');
+    const timelineFlags = [
+      ...flaggedSpans.filter((s) => s.category === 'timeline'),
+      ...timelineUnclearHits
+    ];
+    const budgetFlags = [
+      ...flaggedSpans.filter((s) => s.category === 'budget'),
+      ...budgetUnclearHits
+    ];
+    const goalFlags = flaggedSpans.filter((s) => s.category === 'goal');
+
+    const concreteDeliverables = uniqueLabels(deliverableHits.map((h) => h.text), 6);
+    const concreteTimeline = uniqueLabels(timelineConcreteHits.map((h) => h.text), 4);
+    const concreteBudget = uniqueLabels(budgetConcreteHits.map((h) => h.text), 3);
+    const concreteGoals = uniqueLabels(goalConcreteHits.map((h) => h.text), 3);
+    const concreteAudience = uniqueLabels(audienceHits.map((h) => h.text), 3);
+    const concreteAssets = uniqueLabels(brandAssetHits.map((h) => h.text), 4);
+
+    const sections = [];
+    const checklist = [];
+
+    /* 1. Project Core */
+    const coreMeta = getSectionMeta(config, 'core', 'Project Core');
+    if (projectType || concreteGoals.length > 0) {
+      let content = projectType
+        ? projectType.coreSummary
+        : `Client shared a goal around ${formatQuotedList(concreteGoals, 2)}.`;
+      if (projectType && concreteGoals.length > 0) {
+        content += ` Mentioned objective cues: ${formatQuotedList(concreteGoals, 2)}.`;
+      }
+      if (goalFlags.length > 0) {
+        content += ` Note: ${formatQuotedList(goalFlags.map((g) => g.text), 2)} still needs a measurable target.`;
+      }
+      sections.push({
+        id: 'core',
+        status: 'confirmed',
+        badgeLabel: coreMeta.confirmedLabel,
+        title: coreMeta.title,
+        content
+      });
+    } else {
+      sections.push({
+        id: 'core',
+        status: 'missing',
+        badgeLabel: coreMeta.missingLabel,
+        title: coreMeta.title,
+        content: 'No clear project type or business objective was found. Confirm what is being built and the expected outcome.'
+      });
+      checklist.push({
+        id: 'confirm-core',
+        text: 'Confirm main project type and measurable goal',
+        done: false
+      });
+    }
+
+    /* 2. Scope & Deliverables */
+    const scopeMeta = getSectionMeta(config, 'scope', 'Scope & Deliverables');
+    if (concreteDeliverables.length > 0 && scopeFlags.length === 0) {
+      sections.push({
+        id: 'scope',
+        status: 'confirmed',
+        badgeLabel: scopeMeta.confirmedLabel,
+        title: scopeMeta.title,
+        content: `Identified deliverables: ${concreteDeliverables.join(', ')}. Confirm page/screen counts and what is out of scope before kickoff.`
+      });
+    } else if (concreteDeliverables.length > 0 && scopeFlags.length > 0) {
+      const quoted = formatQuotedList(scopeFlags.map((s) => s.text), 3);
+      sections.push({
+        id: 'scope',
+        status: 'unclear',
+        badgeLabel: scopeMeta.unclearLabel,
+        title: scopeMeta.title,
+        content: `Draft deliverables noted (${concreteDeliverables.join(', ')}), but ambiguous wording remains: ${quoted}. Clarify exact features and visual references.`
+      });
+      checklist.push({
+        id: 'clarify-scope',
+        text: 'Clarify design examples and exact deliverables with client',
+        done: false
+      });
+    } else if (scopeFlags.length > 0) {
+      const quoted = formatQuotedList(scopeFlags.map((s) => s.text), 3);
+      sections.push({
+        id: 'scope',
+        status: 'unclear',
+        badgeLabel: scopeMeta.unclearLabel,
+        title: scopeMeta.title,
+        content: `Ambiguous requirements: ${quoted}. Specific features, page or screen count, and visual branding direction need to be defined.`
+      });
+      checklist.push({
+        id: 'clarify-scope',
+        text: 'Clarify design examples and feature list with client',
+        done: false
+      });
+    } else {
+      sections.push({
+        id: 'scope',
+        status: 'missing',
+        badgeLabel: scopeMeta.missingLabel,
+        title: scopeMeta.title,
+        content: 'No concrete deliverables or features were listed. Specify exact outputs, revisions, and visual style expectations.'
+      });
+      checklist.push({
+        id: 'define-scope',
+        text: 'Define concrete deliverables and revision limits',
+        done: false
+      });
+    }
+
+    /* 3. Schedule & Deadlines */
+    const timeMeta = getSectionMeta(config, 'timeline', 'Schedule & Deadlines');
+    if (concreteTimeline.length > 0 && timelineFlags.length === 0) {
+      sections.push({
+        id: 'timeline',
+        status: 'confirmed',
+        badgeLabel: timeMeta.confirmedLabel,
+        title: timeMeta.title,
+        content: `Schedule references found: ${concreteTimeline.join(', ')}. Confirm review turnaround times and final sign-off dates.`
+      });
+    } else if (concreteTimeline.length > 0 && timelineFlags.length > 0) {
+      const quoted = formatQuotedList(timelineFlags.map((t) => t.text), 2);
+      sections.push({
+        id: 'timeline',
+        status: 'unclear',
+        badgeLabel: timeMeta.unclearLabel,
+        title: timeMeta.title,
+        content: `Mentions ${concreteTimeline.join(', ')}, alongside uncertain timing (${quoted}). Lock in concrete milestone and launch dates.`
+      });
+      checklist.push({
+        id: 'lock-timeline',
+        text: 'Lock down launch date & milestone timeline',
+        done: false
+      });
+    } else if (timelineFlags.length > 0) {
+      const quoted = formatQuotedList(timelineFlags.map((t) => t.text), 2);
+      sections.push({
+        id: 'timeline',
+        status: 'missing',
+        badgeLabel: timeMeta.missingLabel,
+        title: timeMeta.title,
+        content: `${quoted} does not establish a firm launch date. A realistic milestone schedule (draft, review, and launch) needs to be agreed upon.`
+      });
+      checklist.push({
+        id: 'lock-timeline',
+        text: 'Lock down launch date & timeline',
+        done: false
+      });
+    } else {
+      sections.push({
+        id: 'timeline',
+        status: 'missing',
+        badgeLabel: timeMeta.missingLabel,
+        title: timeMeta.title,
+        content: 'No launch date, milestone, or turnaround window was mentioned. Set a target delivery schedule before starting work.'
+      });
+      checklist.push({
+        id: 'lock-timeline',
+        text: 'Lock down launch date & timeline',
+        done: false
+      });
+    }
+
+    /* 4. Financials & Terms */
+    const budgetMeta = getSectionMeta(config, 'budget', 'Financials & Terms');
+    if (concreteBudget.length > 0 && budgetFlags.length === 0) {
+      const hasTerms = /\b(deposit|milestone|50\/50|upfront|net\s*\d+|retainer|hourly|fixed[- ]?price)\b/i.test(text);
+      sections.push({
+        id: 'budget',
+        status: 'confirmed',
+        badgeLabel: budgetMeta.confirmedLabel,
+        title: budgetMeta.title,
+        content: hasTerms
+          ? `Budget and terms noted: ${concreteBudget.join(', ')}. Include these figures directly in the proposal/contract.`
+          : `Budget noted: ${concreteBudget.join(', ')}. Confirm payment schedule (for example: upfront deposit and milestone split).`
+      });
+      if (!hasTerms) {
+        checklist.push({
+          id: 'confirm-terms',
+          text: 'Confirm deposit & milestone payment terms',
+          done: false
+        });
+      }
+    } else if (concreteBudget.length > 0 && budgetFlags.length > 0) {
+      const quoted = formatQuotedList(budgetFlags.map((b) => b.text), 2);
+      sections.push({
+        id: 'budget',
+        status: 'unclear',
+        badgeLabel: budgetMeta.unclearLabel,
+        title: budgetMeta.title,
+        content: `Mentions ${concreteBudget.join(', ')}, but wording like ${quoted} keeps pricing ambiguous. Confirm a fixed cap and payment terms.`
+      });
+      checklist.push({
+        id: 'establish-budget',
+        text: 'Confirm fixed budget cap & milestone terms',
+        done: false
+      });
+    } else if (budgetFlags.length > 0) {
+      const quoted = formatQuotedList(budgetFlags.map((b) => b.text), 2);
+      sections.push({
+        id: 'budget',
+        status: 'missing',
+        badgeLabel: budgetMeta.missingLabel,
+        title: budgetMeta.title,
+        content: `${quoted} lacks numeric scope. Establish a budget range and milestone payment terms before beginning.`
+      });
+      checklist.push({
+        id: 'establish-budget',
+        text: 'Establish budget & milestone terms',
+        done: false
+      });
+    } else {
+      sections.push({
+        id: 'budget',
+        status: 'missing',
+        badgeLabel: budgetMeta.missingLabel,
+        title: budgetMeta.title,
+        content: 'No budget range or payment structure was provided. Agree on pricing boundaries and payment milestones first.'
+      });
+      checklist.push({
+        id: 'establish-budget',
+        text: 'Establish budget & milestone terms',
+        done: false
+      });
+    }
+
+    /* 5. Audience & Brand Context (shown when mentioned or on longer threads) */
+    const audMeta = getSectionMeta(config, 'audience', 'Audience & Brand Context');
+    if (concreteAudience.length > 0 || concreteAssets.length > 0) {
+      const parts = [];
+      if (concreteAudience.length > 0) parts.push(`Audience signals: ${concreteAudience.join(', ')}.`);
+      if (concreteAssets.length > 0) parts.push(`Assets/constraints: ${concreteAssets.join(', ')}.`);
+      sections.push({
+        id: 'audience',
+        status: concreteAudience.length > 0 ? 'confirmed' : 'unclear',
+        badgeLabel: concreteAudience.length > 0 ? audMeta.confirmedLabel : audMeta.unclearLabel,
+        title: audMeta.title,
+        content: parts.join(' ')
+      });
+      if (concreteAudience.length === 0) {
+        checklist.push({
+          id: 'confirm-audience',
+          text: 'Confirm primary target audience',
+          done: false
+        });
+      }
+    } else if (wordCount >= 45) {
+      sections.push({
+        id: 'audience',
+        status: 'missing',
+        badgeLabel: audMeta.missingLabel,
+        title: audMeta.title,
+        content: 'Target audience and existing brand assets (logo, copy, Figma files) were not specified in this thread.'
+      });
+      checklist.push({
+        id: 'confirm-audience',
+        text: 'Request brand assets and confirm target audience',
+        done: false
+      });
+    }
+
+    if (checklist.length === 0) {
+      checklist.push({
+        id: 'kickoff-ready',
+        text: 'Send brief summary for final client sign-off',
+        done: false
+      });
+    }
+
+    /* Summary counts computed directly from rendered sections */
+    const summary = sections.reduce(
+      (acc, sec) => {
+        if (sec.status === 'confirmed') acc.confirmed += 1;
+        else if (sec.status === 'unclear') acc.unclear += 1;
+        else acc.missing += 1;
+        return acc;
+      },
+      { confirmed: 0, unclear: 0, missing: 0 }
+    );
+
+    /* Input diagnostic chips */
+    const chips = [];
+    const distinctVagueCount = uniqueLabels(activeVague.map((v) => v.phrase)).length;
+
+    if (distinctVagueCount > 0) {
+      chips.push({
+        kind: 'unclear',
+        label: `${distinctVagueCount} Vague ${distinctVagueCount === 1 ? 'Phrase' : 'Phrases'}`
+      });
+    }
+
+    if (summary.missing > 0) {
+      chips.push({
+        kind: 'missing',
+        label: `${summary.missing} Critical Missing ${summary.missing === 1 ? 'Item' : 'Items'}`
+      });
+    } else if (activeCritical.length > 0) {
+      chips.push({
+        kind: 'missing',
+        label: `${uniqueLabels(activeCritical.map((c) => c.phrase)).length} Unresolved Flag${activeCritical.length === 1 ? '' : 's'}`
+      });
+    }
+
+    if (summary.confirmed > 0) {
+      const confirmedWord =
+        summary.confirmed === 1 && sections[0] && sections[0].status === 'confirmed'
+          ? 'Confirmed Goal'
+          : `Confirmed ${summary.confirmed === 1 ? 'Detail' : 'Details'}`;
+      chips.push({
+        kind: 'confirmed',
+        label: `${summary.confirmed} ${confirmedWord}`
+      });
+    }
+
+    if (chips.length === 0) {
+      chips.push({
+        kind: 'missing',
+        label: 'Needs Core Details'
+      });
+    }
+
+    /* Follow-up questions message */
+    const followupMessage = buildFollowupMessage({
+      projectLabel: projectType ? projectType.label : 'project',
+      sections,
+      activeVague,
+      goalFlags
+    });
+
+    return {
+      highlights,
+      diagnostics: { chips },
+      summary,
+      sections,
+      checklist,
+      followupMessage
+    };
+  }
+
+  function buildFollowupMessage({ projectLabel, sections, activeVague, goalFlags }) {
+    const questions = [];
+    const seen = new Set();
+
+    function addQuestion(q) {
+      const clean = String(q || '').trim();
+      const key = clean.toLowerCase();
+      if (clean && !seen.has(key) && questions.length < 5) {
+        seen.add(key);
+        questions.push(clean);
       }
     }
+
+    const byId = {};
+    for (const sec of sections) {
+      byId[sec.id] = sec;
+    }
+
+    /* Prioritize scope clarity first */
+    const scopeVague = activeVague.find((v) => v.category === 'scope' && v.question);
+    if (byId.scope && byId.scope.status !== 'confirmed') {
+      if (scopeVague) {
+        addQuestion(scopeVague.question);
+      } else {
+        addQuestion('Which specific pages, features, or deliverables should be included in phase 1?');
+      }
+    }
+
+    /* Schedule */
+    if (byId.timeline && byId.timeline.status !== 'confirmed') {
+      addQuestion('When is your ideal target launch date?');
+    }
+
+    /* Budget */
+    if (byId.budget && byId.budget.status !== 'confirmed') {
+      addQuestion('What is the approximate budget range you have in mind?');
+    }
+
+    /* Core goal / measurable target */
+    const goalVague = goalFlags.find((g) => g.question);
+    if (byId.core && byId.core.status !== 'confirmed') {
+      addQuestion('What main problem should this project solve, and how will we measure success?');
+    } else if (goalVague) {
+      addQuestion(goalVague.question);
+    }
+
+    /* Audience / assets */
+    if (byId.audience && byId.audience.status !== 'confirmed') {
+      addQuestion('Who is the primary target audience, and do you have existing brand assets or copy ready?');
+    }
+
+    if (questions.length === 0) {
+      return `Hi! Thanks for sending such a clear brief for the ${projectLabel}. Could you confirm you're happy with the scope, timeline, and budget above so we can schedule kickoff?`;
+    }
+
+    const lines = [
+      `Hi! Excited about this project. To make sure we're aligned on the ${projectLabel}, could you clarify:`,
+      ''
+    ];
+    questions.forEach((q, idx) => {
+      lines.push(`${idx + 1}. ${q}`);
+    });
 
     return lines.join('\n');
   }
 
+  function toMarkdown(brief) {
+    const data = brief || {};
+    const summary = data.summary || { confirmed: 0, unclear: 0, missing: 0 };
+    const lines = [
+      '# Actionable Project Brief',
+      '',
+      `> **Confirmed:** ${summary.confirmed} | **Unclear:** ${summary.unclear} | **Missing:** ${summary.missing}`,
+      ''
+    ];
+
+    for (const sec of data.sections || []) {
+      const label = String(sec.badgeLabel || sec.status || '').toUpperCase();
+      lines.push(`## [${label}] ${sec.title}`);
+      lines.push(sec.content || '');
+      lines.push('');
+    }
+
+    if (Array.isArray(data.checklist) && data.checklist.length > 0) {
+      lines.push('## Next Steps Checklist');
+      for (const item of data.checklist) {
+        lines.push(`- [${item.done ? 'x' : ' '}] ${item.text}`);
+      }
+      lines.push('');
+    }
+
+    if (data.followupMessage && String(data.followupMessage).trim()) {
+      lines.push('## Client Follow-up Message');
+      lines.push(String(data.followupMessage).trim());
+      lines.push('');
+    }
+
+    return lines.join('\n').trim();
+  }
+
   function runSampleChecks(samples, rulesConfig) {
     return (samples || []).map((sample) => {
-      const analysis = analyze(sample.text || '', rulesConfig);
-      const [min, max] = sample.expectedRange || [0, 100];
-      const inRange = analysis.score >= min && analysis.score <= max;
-      const statusOk = !sample.expectedStatus || analysis.status === sample.expectedStatus;
+      const result = analyze(sample.text || '', rulesConfig);
       return {
         id: sample.id,
-        score: analysis.score,
-        expectedRange: `${min}-${max}`,
-        status: analysis.status,
-        expectedStatus: sample.expectedStatus || 'any',
-        pass: inRange && statusOk
+        label: sample.label,
+        confirmed: result.summary.confirmed,
+        unclear: result.summary.unclear,
+        missing: result.summary.missing,
+        highlights: result.highlights.length,
+        sections: result.sections.length
       };
     });
   }
 
   return {
     countWords,
-    estimateReadTimeSeconds,
-    evaluateRule,
     analyze,
-    generateReportText,
+    toMarkdown,
     runSampleChecks
   };
 });
