@@ -1,0 +1,217 @@
+{
+  "quickTags": [
+    "Vague Scope",
+    "Fixed Price",
+    "Late Feedback",
+    "Revisions",
+    "Agency",
+    "ASAP",
+    "Red Flags",
+    "Assets & Handoff"
+  ],
+  "problemRules": [
+    {
+      "id": "vague-visual-words",
+      "category": "Vague Scope",
+      "title": "Client uses vague words ('make it pop', 'modern', 'cool', 'improve design')",
+      "keywords": ["make it pop", "modern", "cool", "classy", "fresh", "vague", "vague scope", "improve design", "refinement", "viral", "aesthetic", "clean"],
+      "risk": "Subjective taste trap — every client defines 'modern' or 'pop' differently, leading to endless rewrites.",
+      "clientQuestion": "To make sure we lock in the right visual direction from day one, could you share 2–3 reference links you love and 1–2 examples you strongly dislike?",
+      "peerSuggestion": "Experienced freelancers never guess visual style. Asking for 1–2 'anti-examples' (what they hate) saves more time than only asking what they like."
+    },
+    {
+      "id": "simple-easy-trap",
+      "category": "Vague Scope",
+      "title": "Client calls the project 'simple', 'easy', or 'straightforward'",
+      "keywords": ["simple", "simple website", "easy", "straightforward", "basic", "vague scope", "features"],
+      "risk": "Non-technical clients often underestimate logins, payments, CMS, admin panels, or third-party integrations.",
+      "clientQuestion": "To keep the estimate accurate, will this need user logins, payments, an admin panel, or any third-party tool integrations? Could we list the exact features needed for launch?",
+      "peerSuggestion": "Real freelancers treat 'simple website' as a scope-check trigger and confirm backend/auth needs before quoting a single number."
+    },
+    {
+      "id": "quick-fix-trap",
+      "category": "Vague Scope",
+      "title": "Client says 'quick fix', 'just 1–2 hours', or 'small tweak'",
+      "keywords": ["quick fix", "1-2 hours", "just", "small tweak", "tiny change", "quick", "vague scope"],
+      "risk": "Clients sometimes minimise effort to push the budget down, hiding messy legacy code or nitpicking.",
+      "clientQuestion": "Before we estimate the effort, could you share a screenshot, steps to reproduce the issue, or access to the relevant files?",
+      "peerSuggestion": "Never agree to a client's time estimate before inspecting the actual files or reproducing the bug yourself."
+    },
+    {
+      "id": "asap-urgent-deadline",
+      "category": "ASAP",
+      "title": "Client says 'ASAP', 'urgent', or 'needed yesterday'",
+      "keywords": ["asap", "urgent", "yesterday", "rush", "immediately", "quickly", "deadline", "timeline"],
+      "risk": "No real target date is defined, and urgent clients frequently delay sending their own assets or feedback.",
+      "clientQuestion": "What exact date does this need to go live, and is there a specific launch event behind it? Would a Phase 1 MVP work for that date so we don't compromise quality?",
+      "peerSuggestion": "Experienced freelancers ask for the real business event behind 'ASAP' and split urgent briefs into Phase 1 (must-haves) and Phase 2."
+    },
+    {
+      "id": "feedback-review-delay",
+      "category": "Late Feedback",
+      "title": "Launch date is set, but client feedback turnaround is missing",
+      "keywords": ["late feedback", "client quiet", "silent", "ghost", "feedback", "review date", "launch date", "delay", "timeline", "milestone"],
+      "risk": "Clients go silent during review rounds and still expect the original launch date.",
+      "clientQuestion": "To keep us on track for your target launch date, how many business days will your team need to share feedback on each draft—and can we agree that the final date shifts day-for-day if feedback is delayed?",
+      "peerSuggestion": "Peer-tested rule from r/freelance: tie every milestone to a client feedback due date at kickoff, not just your delivery date."
+    },
+    {
+      "id": "fixed-price-rigid-deadline",
+      "category": "Fixed Price",
+      "title": "Fixed budget combined with a strict launch deadline",
+      "keywords": ["fixed price", "fixed fee", "fixed budget", "flat fee", "strict deadline", "schedule risk", "budget"],
+      "risk": "If delays or surprises happen, a locked price + locked date + locked scope creates guaranteed conflict.",
+      "clientQuestion": "If any unexpected delays or feedback gaps come up while working toward this fixed date, would you prefer that we shift the launch date or trim non-essential scope to hit the original date?",
+      "peerSuggestion": "Use team-focused wording ('keeping our launch on track') and ask the client to rank Quality, Speed, Cost, and Features with no ties."
+    },
+    {
+      "id": "revision-limit-missing",
+      "category": "Revisions",
+      "title": "Fixed-price project with no revision cap",
+      "keywords": ["revisions", "rounds", "edits", "unlimited", "changes", "iterations", "fixed price"],
+      "risk": "Fixed-price work becomes unlimited access to your time when revision rounds aren't capped upfront.",
+      "clientQuestion": "How many rounds of consolidated revisions should we include in this scope, and how would you like us to handle any extra rounds if needed?",
+      "peerSuggestion": "Senior freelancers explicitly cap fixed-fee work (e.g., 2 rounds of consolidated feedback) and confirm how additional rounds are billed before starting."
+    },
+    {
+      "id": "agency-double-approval",
+      "category": "Agency",
+      "title": "Working through an agency or middleman ('for our client')",
+      "keywords": ["agency", "for our client", "end client", "middleman", "approver", "poc", "stakeholder", "decision maker"],
+      "risk": "Double approvals between the agency and the end client double feedback delays and cause conflicting edits.",
+      "clientQuestion": "Who will be our main Point of Contact and final approver, and will feedback be consolidated by one person before it reaches me—or will drafts go through both your team and the end client separately?",
+      "peerSuggestion": "Always confirm whether daily users and final decision-makers are different people so a hidden stakeholder doesn't reject work at the last minute."
+    },
+    {
+      "id": "out-of-scope-process",
+      "category": "Fixed Price",
+      "title": "No clear process for out-of-scope requests or exclusions",
+      "keywords": ["out of scope", "scope creep", "extra work", "add-on", "change request", "exclusions", "fixed price"],
+      "risk": "Small 'while you're at it' additions pile up unpaid during execution.",
+      "clientQuestion": "Which items should we mark as explicitly out of scope for this phase—and if new requests come up later, should we confirm their time and cost in writing as a separate add-on before starting?",
+      "peerSuggestion": "Explicitly listing what is NOT included in the brief prevents 80% of mid-project scope creep arguments."
+    },
+    {
+      "id": "concept-signoff-creative-freedom",
+      "category": "Vague Scope",
+      "title": "Client says 'complete creative freedom' or drops ideas at the final stage",
+      "keywords": ["creative freedom", "no specifics", "concept", "drop idea", "not a fan", "pivot", "direction", "wireframe", "storyboard", "vague scope"],
+      "risk": "Mind-reading trap: clients say 'do whatever you want' and reject the final build saying they pictured something else.",
+      "clientQuestion": "To protect our project momentum, how many initial concepts should we start with—and once we sign off on one direction, can we lock that path before moving into final build?",
+      "peerSuggestion": "Split creative and web builds into two locked stages: (1) Concept/Wireframe sign-off, then (2) Final execution/code."
+    },
+    {
+      "id": "review-channel-missing",
+      "category": "Late Feedback",
+      "title": "No agreed review mode or check-in rhythm (email overload)",
+      "keywords": ["review", "email", "call", "sync", "check-in", "communication", "late feedback"],
+      "risk": "Long back-and-forth email threads overwhelm clients, causing them to procrastinate on giving feedback.",
+      "clientQuestion": "What review setup works best for your team—a standing 20–30 minute weekly sync call, direct comments in Figma/Docs, or structured milestone summaries?",
+      "peerSuggestion": "Real freelancers book a short review call right before sending a major draft so the client actually reviews it on time."
+    },
+    {
+      "id": "untestable-quality-adjectives",
+      "category": "Vague Scope",
+      "title": "Client uses untestable words ('fast', 'intuitive', 'scalable', 'good quality')",
+      "keywords": ["fast", "intuitive", "scalable", "good quality", "best", "high quality", "performance", "definition of done", "vague scope"],
+      "risk": "Untestable adjectives cause disputes during handover because there is no objective Definition of Done.",
+      "clientQuestion": "How should we measure success at handover—for example, target load speed, specific devices/browsers we'll test on, and the yes/no checks that confirm the project is complete?",
+      "peerSuggestion": "Turn every vague adjective into a concrete pass/fail check (e.g., 'loads under 2s on mobile Chrome') before starting."
+    },
+    {
+      "id": "next-uber-massive-scope",
+      "category": "Red Flags",
+      "title": "Client asks for 'the next Uber / Airbnb / Facebook'",
+      "keywords": ["uber", "airbnb", "facebook", "amazon", "instagram", "mvp", "clone", "red flags"],
+      "risk": "Massive multi-year product scope paired with an unrealistic solo-freelancer budget.",
+      "clientQuestion": "To get a strong Version 1 live realistically, what are the top 3 must-have features for the MVP, and which features can wait for Phase 2?",
+      "peerSuggestion": "Anchor big visions into a lean MVP scope immediately instead of quoting a massive platform blind."
+    },
+    {
+      "id": "free-sample-blueprint-redflag",
+      "category": "Red Flags",
+      "title": "Client asks for free mockups, full blueprint upfront, NDA before scope, or Telegram/WhatsApp",
+      "keywords": ["free trial", "free sample", "mockup", "exposure", "blueprint", "detailed proposal", "telegram", "whatsapp", "nda", "scam", "red flags"],
+      "risk": "Unpaid spec work, blueprint theft (taking your architecture to a cheaper vendor), or platform scam signals.",
+      "clientQuestion": "I'd be glad to outline high-level milestones first; once we confirm the scope and kickoff deposit, we can dive into the detailed architecture and custom mockups.",
+      "peerSuggestion": "Internal Freelancer Warning: Never share full technical blueprints or free mockups before an agreement/funded milestone, and keep pre-contract chats on-platform."
+    },
+    {
+      "id": "assets-source-files-handoff",
+      "category": "Assets & Handoff",
+      "title": "Missing clarity on client assets, source files, or post-launch ownership",
+      "keywords": ["assets", "copy", "images", "logo", "brand", "source files", "working files", "hosting", "domain", "maintenance", "ongoing", "one-time", "handoff"],
+      "risk": "Project stalls waiting for text/images, or client demands editable source files and free maintenance after launch.",
+      "clientQuestion": "Are final copy, images, and brand assets already ready on your side? Also, do you need final export files only or editable working files—and is this a one-time build or ongoing maintenance?",
+      "peerSuggestion": "Confirm asset readiness, source-file ownership, and post-launch hosting/bug warranty upfront so launch week stays stress-free."
+    },
+    {
+      "id": "frustrated-client-goal-missing",
+      "category": "Red Flags",
+      "title": "Client had a 'horrible experience' before OR lists features without a business goal",
+      "keywords": ["horrible", "bad experience", "previous developer", "frustrated", "business goal", "why", "end user", "red flags"],
+      "risk": "Burned clients may carry hidden trust issues or unclear expectations; feature lists without a 'why' lead to building the wrong thing.",
+      "clientQuestion": "What's the core business outcome you're aiming for right now, who is the main end-user, and what specifically went wrong previously so we can make sure we avoid that?",
+      "peerSuggestion": "Understanding what failed with a past vendor lets you set extra-clear checkpoints and win trust quickly."
+    }
+  ],
+  "coachRules": [
+    {
+      "id": "blunt-budget",
+      "title": "Blunt budget question can trigger ghosting",
+      "patterns": ["what is your budget", "what's your budget", "how much is your budget", "tell me your budget", "your budget\\?"],
+      "precedent": "On r/freelance, a 3D CAD freelancer asked for budget before scoping complexity—the client immediately went silent because non-expert clients often don't know fair market rates and feel defensive.",
+      "tip": "Anchor with a realistic range or 3-tier options instead of asking bluntly.",
+      "suggestedRewrite": "Projects like this typically fall around [Range X–Y] depending on complexity—does that sit comfortably within the ballpark you had in mind?"
+    },
+    {
+      "id": "open-wishlist",
+      "title": "Open feature wishlist invites scope bloat",
+      "patterns": ["what features do you want", "what all features", "do you want .* or .*\\?", "anything else you want"],
+      "precedent": "Practitioners on Hacker News noted that when asked an open wishlist, clients say 'yes' to everything—resulting in costly features almost nobody uses.",
+      "tip": "Tie features to priorities/trade-offs and explicitly ask what they do NOT want.",
+      "suggestedRewrite": "Which 3 features are absolute must-haves for Version 1, and what should we explicitly leave out of scope for now?"
+    },
+    {
+      "id": "technical-jargon",
+      "title": "Technical jargon may confuse non-tech clients",
+      "patterns": ["headless cms", "api latency", "graphql", "microservices", "kubernetes", "docker", "ci/cd", "ssr", "webpack", "database schema", "have you installed"],
+      "precedent": "On Hacker News, a client answered 'No' to 'Have you installed anything?' because they thought 'install' meant opening hardware—then answered 'Yes' to 'Do you have any new programs?'",
+      "tip": "Swap technical terms for plain-English business outcomes (speed, cost, user experience).",
+      "suggestedRewrite": "Could you share which tools or platforms your team currently uses day-to-day, and what speed or reliability matters most to your users?"
+    },
+    {
+      "id": "open-scheduling",
+      "title": "Open-ended scheduling gets ignored",
+      "patterns": ["when are you free", "when can we meet", "when can we talk", "what time works", "what should we do"],
+      "precedent": "A web freelancer on r/freelance had an open scheduling question ignored twice before the client complained about slow progress.",
+      "tip": "Offer 2–3 concrete time slots or multiple-choice options so the client can reply in 5 seconds.",
+      "suggestedRewrite": "Would a quick 15-minute alignment call work on [Day/Time Option 1] or [Day/Time Option 2]? If email is easier, let me know."
+    },
+    {
+      "id": "subjective-or-defensive",
+      "title": "Subjective or defensive phrasing triggers pushback",
+      "patterns": ["do you like it", "why do you want", "waste my time", "your fault", "because of you", "your delay", "your changes"],
+      "precedent": "Experienced freelancers on r/freelance & HN warn that 'Do you like it?' pulls projects into personal-taste loops, while blunt 'Why?' or blame puts clients on the defensive.",
+      "tip": "Use collective team language ('to keep our project momentum on track') and tie feedback to the target audience.",
+      "suggestedRewrite": "To keep our project timeline and momentum on track, does this direction align with what your target audience needs most?"
+    },
+    {
+      "id": "giving-away-solution",
+      "title": "Avoid giving away the full technical 'How' upfront",
+      "minLength": 240,
+      "patterns": ["architecture", "step 1", "tech stack", "blueprint", "i will build", "implementation plan", "database table"],
+      "precedent": "Multiple r/freelance and r/consulting threads report prospects taking a freelancer's detailed upfront architecture and handing it to a cheaper vendor.",
+      "tip": "Keep discovery 80% focused on the client's problem and goals; save the full technical blueprint for the paid phase.",
+      "suggestedRewrite": "Once we align on your core goals and priority features above, I'll map out the detailed technical architecture as our first kickoff milestone."
+    },
+    {
+      "id": "too-many-questions",
+      "title": "Too many questions in one message lowers reply rate",
+      "maxQuestionMarks": 3,
+      "precedent": "Sellers on r/Fiverr and r/freelance found that sending 5+ open-ended questions before quoting causes most clients to skip half—or stop replying altogether.",
+      "tip": "Use a 2-stage flow: ask only 2–3 quote-critical questions upfront, and save detailed intake for after confirmation.",
+      "suggestedRewrite": "Before I put together an accurate quote, could I ask 3 quick questions to confirm scope, target date, and must-have deliverables?"
+    }
+  ]
+}
