@@ -1,4 +1,4 @@
-/* BriefReady — Welcome Screen + Back Button + Empty, Greeting & Random Input Guard */
+/* BriefReady — Welcome Screen + Guaranteed Back Icon + Input Guard */
 (function () {
   const FALLBACK_EXAMPLE =
     "Hi, we need a modern website and logo for our bakery in Pune ASAP. We also want WhatsApp ordering and Instagram reels support. Budget is around 15k fixed.";
@@ -11,6 +11,169 @@
 
   const KEYBOARD_SMASH_REGEX =
     /(asdf|qwer|zxcv|hjkl|yuio|dfgh|cvbn|qwerty|asdfgh|zxcvbn)/i;
+
+  function injectStyles() {
+    if (document.getElementById("br-guard-inline-styles")) return;
+    const style = document.createElement("style");
+    style.id = "br-guard-inline-styles";
+    style.textContent = `
+      .br-welcome-hidden { display: none !important; }
+      .br-welcome-wrap {
+        display: none;
+        max-width: 1120px;
+        margin: 28px auto;
+        padding: 0 24px;
+      }
+      .br-welcome-wrap .br-welcome-card { display: block; }
+      .br-back-btn {
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border-radius: 8px;
+        border: 1px solid #d6d0c4;
+        background: #ffffff;
+        color: #1c1b18;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .br-back-btn:hover {
+        background: #f5f2eb;
+        border-color: #b8b0a2;
+      }
+      .br-back-btn:active { transform: scale(0.95); }
+      .br-guard-panel.br-guard-active > :not(.br-guard-keep):not(.br-guard-notice) {
+        display: none !important;
+      }
+      .br-guard-notice {
+        display: none;
+        margin-top: 16px;
+        padding: 28px 24px;
+        border: 1px dashed #d6d0c4;
+        border-radius: 12px;
+        background: #faf9f6;
+      }
+      .br-guard-panel.br-guard-active .br-guard-notice { display: block; }
+      .br-guard-badge {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 999px;
+        margin-bottom: 12px;
+        background: #f3efe6;
+        color: #5c5548;
+        border: 1px solid #e4ddd0;
+      }
+      .br-guard-badge-greeting,
+      .br-guard-badge-random,
+      .br-guard-badge-insufficient {
+        background: #fef3c7;
+        color: #92400e;
+        border-color: #fde68a;
+      }
+      .br-guard-title {
+        margin: 0 0 8px 0;
+        font-size: 17px;
+        font-weight: 600;
+        color: #1c1b18;
+      }
+      .br-guard-desc {
+        margin: 0 0 18px 0;
+        font-size: 14px;
+        line-height: 1.55;
+        color: #57534e;
+      }
+      .br-guard-tips {
+        background: #ffffff;
+        border: 1px solid #e7e2d8;
+        border-radius: 10px;
+        padding: 14px 16px;
+        margin-bottom: 20px;
+      }
+      .br-guard-tips-label {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: #1c1b18;
+        margin-bottom: 6px;
+      }
+      .br-guard-tips ul {
+        margin: 0;
+        padding-left: 18px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #57534e;
+      }
+      .br-guard-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      .br-guard-btn-primary {
+        background: #1c1b18;
+        color: #ffffff;
+        border: 1px solid #1c1b18;
+        padding: 9px 16px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .br-guard-btn-primary:hover { background: #33312b; }
+      .br-guard-btn-secondary {
+        background: #ffffff;
+        color: #1c1b18;
+        border: 1px solid #d6d0c4;
+        padding: 9px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+      }
+      .br-guard-btn-secondary:hover { background: #f5f2eb; }
+      .br-guard-btn-ghost {
+        background: transparent;
+        color: #6b655c;
+        border: none;
+        padding: 9px 10px;
+        font-size: 13px;
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      .br-guard-followup.br-guard-active > :not(.br-guard-keep):not(.br-guard-followup-msg) {
+        display: none !important;
+      }
+      .br-guard-followup-msg {
+        display: none;
+        margin-top: 12px;
+        padding: 16px;
+        border-radius: 10px;
+        border: 1px dashed #d6d0c4;
+        background: #faf9f6;
+        color: #6b655c;
+        font-size: 13.5px;
+        line-height: 1.5;
+      }
+      .br-guard-followup.br-guard-active .br-guard-followup-msg { display: block; }
+      .br-diag-hidden { display: none !important; }
+      .br-diag-neutral { display: none; margin-top: 8px; }
+      .br-diag-pill-idle {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #f3efe6;
+        color: #6b655c;
+        border: 1px solid #e4ddd0;
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
   function validateMessage(raw) {
     const text = (raw || "").trim();
@@ -83,6 +246,19 @@
     return { valid: true, type: "valid" };
   }
 
+  function findBriefHeading() {
+    const candidates = Array.from(
+      document.querySelectorAll("h1, h2, h3, h4, .card-title, .panel-title, .section-title")
+    ).filter((el) =>
+      el.textContent.trim().toLowerCase().includes("actionable project brief")
+    );
+    return (
+      candidates.find((el) => !el.closest(".modal, [role='dialog'], .assistant-drawer")) ||
+      candidates[0] ||
+      null
+    );
+  }
+
   function findRightBriefPanel(briefHeading, textarea) {
     let node = briefHeading.parentElement;
     let keepEl = briefHeading;
@@ -117,15 +293,21 @@
     if (mainEl && mainEl.contains(textarea) && mainEl.contains(briefHeading)) {
       return mainEl;
     }
+    const headerEl = document.querySelector("header");
     let el = textarea.parentElement;
+    let best = null;
     while (el && el !== document.body) {
-      if (el.contains(briefHeading)) return el;
+      if (el.contains(briefHeading) && (!headerEl || !el.contains(headerEl))) {
+        best = el;
+      }
       el = el.parentElement;
     }
-    return null;
+    return best;
   }
 
   function initGuard() {
+    injectStyles();
+
     const textarea =
       document.querySelector(".input-card textarea") ||
       document.querySelector("#chat-input") ||
@@ -133,10 +315,7 @@
 
     if (!textarea) return;
 
-    const briefHeading = Array.from(
-      document.querySelectorAll("h1, h2, h3, h4, .card-title, .panel-title, .section-title")
-    ).find((el) => el.textContent.trim().toLowerCase().includes("actionable project brief"));
-
+    const briefHeading = findBriefHeading();
     if (!briefHeading) return;
 
     const rightTarget = findRightBriefPanel(briefHeading, textarea);
@@ -180,30 +359,6 @@
         </div>
       `;
       workspaceEl.parentElement.insertBefore(welcomeWrap, workspaceEl);
-    }
-
-    // Top toolbar mein 'Strong Brief' ke bilkul left mein Back icon button add karein
-    const strongBtn = Array.from(document.querySelectorAll("button")).find(
-      (btn) => btn.textContent.trim().toLowerCase() === "strong brief"
-    );
-
-    if (strongBtn && strongBtn.parentElement && !document.querySelector(".br-back-btn")) {
-      const backBtn = document.createElement("button");
-      backBtn.type = "button";
-      backBtn.className = "br-back-btn";
-      backBtn.title = "Back to Start";
-      backBtn.setAttribute("aria-label", "Back to Start");
-      backBtn.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <line x1="19" y1="12" x2="5" y2="12"></line>
-          <polyline points="12 19 5 12 12 5"></polyline>
-        </svg>
-      `;
-      backBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        showWelcomeScreen();
-      });
-      strongBtn.parentElement.insertBefore(backBtn, strongBtn);
     }
 
     // Client Follow-up Questions card guard
@@ -264,6 +419,40 @@
       workspaceUnlocked = true;
       if (workspaceEl) workspaceEl.classList.remove("br-welcome-hidden");
       if (welcomeWrap) welcomeWrap.style.display = "none";
+      ensureBackButton();
+    }
+
+    function ensureBackButton() {
+      if (document.querySelector(".br-back-btn")) return true;
+
+      const btns = Array.from(document.querySelectorAll("button, a, [role='button']"));
+      const anchorBtn =
+        btns.find((el) => el.textContent.trim().toLowerCase().includes("strong brief")) ||
+        btns.find((el) => el.textContent.trim().toLowerCase().includes("needs revision")) ||
+        btns.find((el) => el.textContent.trim().toLowerCase().includes("weak brief")) ||
+        btns.find((el) => el.textContent.trim().toLowerCase().includes("history"));
+
+      if (!anchorBtn || !anchorBtn.parentElement) return false;
+
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.className = "br-back-btn";
+      backBtn.title = "Back to Start";
+      backBtn.setAttribute("aria-label", "Back to Start");
+      backBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      `;
+      backBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        showWelcomeScreen();
+      });
+
+      anchorBtn.parentElement.insertBefore(backBtn, anchorBtn.parentElement.firstChild);
+      return true;
     }
 
     function selectAllBriefText() {
@@ -319,6 +508,8 @@
     }
 
     function evaluate() {
+      ensureBackButton();
+
       if (manualWelcome && welcomeWrap && workspaceEl) {
         workspaceEl.classList.add("br-welcome-hidden");
         welcomeWrap.style.display = "block";
@@ -339,6 +530,10 @@
 
       if (workspaceEl) workspaceEl.classList.remove("br-welcome-hidden");
       if (welcomeWrap) welcomeWrap.style.display = "none";
+
+      if (!briefPanel.contains(noticeEl)) {
+        briefPanel.appendChild(noticeEl);
+      }
 
       const result = validateMessage(textarea.value);
       const stateKey = `ws:${result.valid ? "valid" : result.type}`;
@@ -395,8 +590,19 @@
     textarea.addEventListener("change", evaluate);
     document.addEventListener("click", () => setTimeout(evaluate, 60));
 
+    // Toolbar agar async load ho toh turant Back icon add ho jaye
+    const observer = new MutationObserver(() => {
+      ensureBackButton();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    ensureBackButton();
     evaluate();
-    setTimeout(evaluate, 200);
+    setTimeout(() => {
+      ensureBackButton();
+      evaluate();
+    }, 200);
+    setTimeout(ensureBackButton, 700);
   }
 
   if (document.readyState === "loading") {
