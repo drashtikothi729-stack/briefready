@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
+  "version": "2.2.0",
   "sections": {
     "core": {
       "title": "Project Core",
@@ -83,7 +83,9 @@
         "ios app",
         "android app",
         "flutter app",
-        "react native"
+        "react native",
+        "android and ios",
+        "ios and android"
       ],
       "coreSummary": "Project type: mobile app, as stated by the client."
     },
@@ -411,7 +413,7 @@
   ],
   "patterns": {
     "deliverables": [
-      "\\b(homepage|home page|landing page|about page|contact form|inquiry forms?|checkout|dashboard|admin panel|erp|inventory dashboard|dealer portal|b2b dealer portal|cost estimator|pincode delivery checker|gst billing|invoice generation|whatsapp(?: business)? api|onboarding screens?|wireframes?|mockups?|prototype|pitch deck|brand guidelines?|email sequence|product video|walkthrough video|blog|portfolio|booking system|payment integration|login|signup|authentication|role permissions|api integration|seo setup|on-page seo|logo design|logo concepts?|packaging box stickers|visiting cards|social media posts?|content calendar|reels|carousels|product descriptions|sales copy|performance analytics reports?|brainstorming|scripting|planning|analysing performance|\\d+\\s+(?:pages?|screens?|revisions?|templates?|emails?|posts?|reels|products|creatives|logo concepts?))\\b"
+      "\\b(homepage|home page|landing page|about page|contact form|inquiry forms?|checkout|dashboard|personal dashboard|admin panel|erp|inventory dashboard|dealer portal|b2b dealer portal|cost estimator|pincode delivery checker|gst billing|invoice generation|whatsapp(?: business)? api|onboarding screens?|wireframes?|mockups?|prototype|pitch deck|brand guidelines?|email sequence|product video|walkthrough video|blog|portfolio|booking system|payment integration|login|signup|authentication|role permissions|api integration|seo setup|on-page seo|logo design|logo concepts?|packaging box stickers|visiting cards|social media posts?|content calendar|reels|carousels|product descriptions|sales copy|performance analytics reports?|brainstorming|scripting|planning|analysing performance|\\d+\\s+(?:pages?|screens?|revisions?|templates?|emails?|posts?|reels|products|creatives|logo concepts?))\\b"
     ],
     "timelineConcrete": [
       "\\b(\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|q[1-4]\\s*20\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,?\\s*20\\d{2})?|\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|\\d{1,2}(?:st|nd|rd|th)\\s+of\\s+(?:this|next)\\s+month|\\d+(?:\\s*(?:[-–]|to)\\s*\\d+)?\\s+(?:hour|hours|hrs?|day|days|week|weeks|month|months)|by\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of [a-z]+))\\b"
@@ -553,5 +555,90 @@
         { "layer": "backend", "layerLabel": "Backend / Database", "options": "Node.js + PostgreSQL, Supabase, or Firebase" }
       ]
     }
-  }
+  },
+  "conflictRules": [
+    {
+      "id": "no-auth-vs-personal-area",
+      "kind": "logical",
+      "badge": "Logical Conflict",
+      "title": "No customer accounts vs. personalized user features",
+      "sideA": [
+        "\\b(?:no|don['’]?t need|do not need|don['’]?t want|without|skip|exclude)\\s+(?:any\\s+)?(?:customer|user|client|member)?\\s*(?:accounts?|logins?|sign[- ]?ups?|authentication|registration)\\b",
+        "\\b(?:customer|user)?\\s*(?:accounts?|logins?|authentication)\\s+(?:are\\s+|is\\s+)?(?:not needed|not required|out of scope)\\b"
+      ],
+      "sideB": [
+        "\\b(?:personal dashboard|customer dashboard|user dashboard|member area|user profile|saved orders?|order history|dealer portal|commission payouts?|role permissions?)\\b"
+      ],
+      "question": "Should customers have individual accounts to access their personal dashboard/data, or should that section work without login?"
+    },
+    {
+      "id": "no-payments-vs-checkout",
+      "kind": "logical",
+      "badge": "Logical Conflict",
+      "title": "No online payments vs. checkout or billing features",
+      "sideA": [
+        "\\b(?:no|don['’]?t need|do not need|without|skip)\\s+(?:online\\s+)?(?:payments?|checkout|e-?commerce|billing|cart)\\b"
+      ],
+      "sideB": [
+        "\\b(?:razorpay|stripe|paypal|upi checkout|shopping cart|subscription billing|automated gst billing|pdf invoice|online checkout)\\b"
+      ],
+      "question": "You mentioned skipping online payments while also requesting checkout/billing features—should transactions happen online or completely offline?"
+    },
+    {
+      "id": "static-site-vs-custom-backend",
+      "kind": "logical",
+      "badge": "Logical Conflict",
+      "title": "Simple static site vs. complex backend system",
+      "sideA": [
+        "\\b(?:simple|basic|just a)\\s+(?:static\\s+)?(?:website|landing page|brochure site|one[- ]?page site)\\b",
+        "\\b(?:no|without|don['’]?t need)\\s+(?:a\\s+)?(?:backend|database|server)\\b"
+      ],
+      "sideB": [
+        "\\b(?:custom erp|erp|inventory dashboard|crm dashboard|dealer portal|role permissions?|booking system|multi[- ]?vendor|real[- ]?time sync)\\b"
+      ],
+      "question": "A simple static site cannot run dynamic ERP, portal, or booking workflows—should we scope a backend/database or keep Phase 1 static?"
+    },
+    {
+      "id": "async-remote-vs-live-onsite",
+      "kind": "logical",
+      "badge": "Workflow Conflict",
+      "title": "Remote / async workflow vs. live overlap or on-site visits",
+      "sideA": [
+        "\\b(?:100%|fully|completely|mostly)?\\s*(?:remote|async(?:hronous)?(?:\\s+updates?|\\s+only)?)\\b"
+      ],
+      "sideB": [
+        "\\b(?:on[- ]?site (?:shoots?|visits?)|office visits?|in[- ]?person meetings?|partial overlap with (?:us|est|pst)|live progress)\\b"
+      ],
+      "question": "Since this is mostly remote/async but also requires live cross-timezone reviews or on-site visits, how many live hours and travel days should be included?"
+    },
+    {
+      "id": "low-budget-vs-heavy-build",
+      "kind": "feasibility",
+      "badge": "Feasibility Concern",
+      "title": "Low fixed budget vs. multi-platform or complex build",
+      "checkBudget": {
+        "maxInr": 35000,
+        "maxUsd": 800,
+        "multiScopeMaxInr": 60000,
+        "multiScopeMaxUsd": 1200
+      },
+      "sideB": [
+        "\\b(?:android\\s+and\\s+ios|ios\\s+and\\s+android|cross[- ]?platform mobile app|complete (?:mobile )?app|advanced features|custom erp|erp|b2b dealer portal|3d\\b|custom platform|full[- ]?stack (?:web )?app)\\b"
+      ],
+      "question": "A full multi-platform or custom build typically exceeds this budget—would you like to narrow Phase 1 to a core MVP or adjust the budget range?"
+    },
+    {
+      "id": "tight-deadline-vs-slow-approvals",
+      "kind": "feasibility",
+      "badge": "Feasibility Concern",
+      "title": "Strict / urgent deadline vs. open-ended revisions or multi-approver sign-off",
+      "sideA": [
+        "\\b(?:asap|urgent|this week|within (?:the first )?\\d\\s*(?:to|-)\\s*\\d\\s*days|strict (?:launch )?deadline|dates are already locked|by the \\d{1,2}(?:st|nd|rd|th))\\b"
+      ],
+      "sideB": [
+        "\\b(?:unlimited revisions?|iterating until everyone|100% happy|final sign[- ]?off happens only after|both our .{1,40} and our .{1,40} review|multiple approvers)\\b"
+      ],
+      "question": "Hitting a strict launch date is risky alongside open-ended revisions and multi-person sign-off—can we cap revision rounds and set a 48-hour approval SLA?"
+    }
+  ]
 }

@@ -242,7 +242,154 @@
     return { riskHits, riskHighlights };
   }
 
+    function extractClauseSnippet(text, index, matchLen) {
+    const boundaries = ['\n', '.', '!', '?', ';'];
+    let segStart = 0;
+    for (const ch of boundaries) {
+      const pos = text.lastIndexOf(ch, Math.max(0, index - 1));
+      if (pos !== -1 && pos + 1 > segStart) segStart = pos + 1;
+    }
+    let segEnd = text.length;
+    for (const ch of boundaries) {
+      const pos = text.indexOf(ch, index + matchLen);
+      if (pos !== -1 && pos < segEnd) segEnd = pos;
+    }
+    let snippet = text.slice(segStart, segEnd).replace(/\s+/g, ' ').trim();
+    if (snippet.length > 115) {
+      const rel = Math.max(0, index - segStart - 25);
+      snippet = `${rel > 0 ? '…' : ''}${snippet.slice(rel, rel + 108).trim()}…`;
+    }
+    return snippet || text.slice(index, index + matchLen).trim();
+  }
+
+  function findFirstMatch(text, patterns, ignoreNegated = false) {
+    for (const pattern of patterns || []) {
+      const regex = safeRegex(pattern);
+      if (!regex) continue;
+      let match;
+      while ((match = regex.exec(text)) !== null) {
+        if (!match[0]) break;
+        if (ignoreNegated && isNegated(text, match.index, match.index + match[0].length)) {
+          continue;
+        }
+        return {
+          index: match.index,
+          length: match[0].length,
+          text: match[0],
+          snippet: extractClauseSnippet(text, match.index, match[0].length)
+        };
+      }
+    }
+    return null;
+  }
+
+  function findLowBudgetClause(text, cfg, isHeavyMultiScope) {
+    const maxInr = isHeavyMultiScope && cfg.multiScopeMaxInr ? cfg.multiScopeMaxInr : cfg.maxInr || 35000;
+    const maxUsd = isHeavyMultiScope && cfg.multiScopeMaxUsd ? cfg.multiScopeMaxUsd : cfg.maxUsd || 800;
+
+    function parseAmount(numStr, unit) {
+      const base = parseFloat(String(numStr || '').replace(/,/g, ''));
+      if (!Number.isFinite(base)) return 0;
+      const u = String(unit || '').toLowerCase();
+      if (u === 'k' || u === 'thousand') return base * 1000;
+      if (u === 'lakh' || u === 'lakhs') return base * 100000;
+      if (u === 'crore' || u === 'crores') return base * 10000000;
+      return base;
+    }
+
+    const inrHits = [];
+    const usdHits = [];
+
+    const inrPatterns = [
+      /(?:₹|rs\.?|inr)\s*(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|lakhs|crore|crores)?/gi,
+      /\b(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|lakhs|crore|crores)?\s*(?:rupees?|rs\.?|inr)\b/gi
+    ];
+    for (const rx of inrPatterns) {
+      let m;
+      while ((m = rx.exec(text)) !== null) {
+        const val = parseAmount(m[1], m[2]);
+        if (val > 0) inrHits.push({ val, index: m.index, length: m[0].length, text: m[0] });
+      }
+    }
+
+    const usdPatterns = [
+      /(?:\$|usd)\s*(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?/gi,
+      /\b(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?\s*(?:dollars?|bucks|usd)\b/gi
+    ];
+    for (const rx of usdPatterns) {
+      let m;
+      while ((m = rx.exec(text)) !== null) {
+        const val = parseAmount(m[1], m[2]);
+        if (val > 0) usdHits.push({ val, index: m.index, length: m[0].length, text: m[0] });
+      }
+    }
+
+    /* Check highest stated budget so a small example figure doesn't false-trigger */
+    if (inrHits.length > 0) {
+      const highestInr = inrHits.reduce((best, cur) => (cur.val > best.val ? cur : best), inrHits[0]);
+      if (highestInr.val <= maxInr) {
+        return {
+          ...highestInr,
+          snippet: extractClauseSnippet(text, highestInr.index, highestInr.length)
+        };
+      }
+    }
+
+    if (usdHits.length > 0) {
+      const highestUsd = usdHits.reduce((best, cur) => (cur.val > best.val ? cur : best), usdHits[0]);
+      if (highestUsd.val <= maxUsd) {
+        return {
+          ...highestUsd,
+          snippet: extractClauseSnippet(text, highestUsd.index, highestUsd.length)
+        };
+      }
+    }
+
+    return findFirstMatch(text, ['\\b(?:tight budget|low budget|very limited budget|small budget|cheap)\\b'], false);
+  }
+
+  function detectConflicts(text, conflictRules, context) {
+    const conflicts = [];
+    const seen = new Set();
+    const isHeavyMultiScope = Boolean(context && context.projectTypes && context.projectTypes.length >= 3);
+
+    for (const rule of conflictRules || []) {
+      if (!rule || seen.has(rule.id)) continue;
+
+      const hitA = rule.checkBudget
+        ? findLowBudgetClause(text, rule.checkBudget, isHeavyMultiScope)
+        : findFirstMatch(text, rule.sideA, false);
+      if (!hitA) continue;
+
+      let hitB = findFirstMatch(text, rule.sideB, true);
+      if (!hitB && rule.checkBudget && isHeavyMultiScope) {
+        const firstType = context.projectTypes[0];
+        hitB = {
+          index: firstType.start,
+          length: firstType.end - firstType.start,
+          text: firstType.keyword,
+          snippet: `Bundled multi-discipline scope (${context.projectTypes.map((p) => p.label).join(', ')})`
+        };
+      }
+      if (!hitB) continue;
+
+      seen.add(rule.id);
+      conflicts.push({
+        id: rule.id,
+        kind: rule.kind || 'logical',
+        badge: rule.badge || 'Potential Conflict',
+        title: rule.title || 'Potential Requirement Conflict',
+        reqA: hitA.snippet,
+        reqB: hitB.snippet,
+        question: rule.question || ''
+      });
+    }
+
+    return conflicts;
+  }
+
   function getSectionMeta(rulesConfig, key, fallbackTitle) {
+
     const configured = (rulesConfig && rulesConfig.sections && rulesConfig.sections[key]) || {};
     return {
       title: configured.title || fallbackTitle,
@@ -383,14 +530,17 @@
         sections: [],
         checklist: [],
         followupMessage: '',
-        techScope: null
+        techScope: null,
+        conflicts: []
       };
+
     }
 
     const projectTypes = detectProjectTypes(text, config.projectTypes);
     const primaryProjectType = projectTypes[0] || null;
     const { techHighlights, techScope } = analyzeTechScope(text, projectTypes, config.techScope);
     const { riskHits, riskHighlights } = detectRisks(text, config.riskTriggers);
+    const conflicts = detectConflicts(text, config.conflictRules, { projectTypes });
 
     /* Collect flagged phrases & concrete details */
     const vagueCandidates = collectPhraseMatches(text, config.vaguePhrases, 'vague');
@@ -772,12 +922,20 @@
     const chips = [];
     const distinctVagueCount = uniqueLabels(activeVague.map((v) => v.phrase)).length;
 
+        if (conflicts.length > 0) {
+      chips.push({
+        kind: 'missing',
+        label: `${conflicts.length} Requirement ${conflicts.length === 1 ? 'Conflict' : 'Conflicts'}`
+      });
+    }
+
     if (riskHits.length > 0) {
       chips.push({
         kind: 'missing',
         label: `${riskHits.length} Risk ${riskHits.length === 1 ? 'Flag' : 'Flags'}`
       });
     }
+
 
     if (distinctVagueCount > 0) {
       chips.push({
@@ -823,6 +981,7 @@
       activeVague,
       goalFlags,
       riskHits,
+      conflicts,
       wordCount,
       isOngoingRole
     });
@@ -834,19 +993,22 @@
       sections,
       checklist,
       followupMessage,
-      techScope
+      techScope,
+      conflicts
     };
   }
 
-  function buildFollowupMessage({
+    function buildFollowupMessage({
     projectTypes,
     sections,
     activeVague,
     goalFlags,
     riskHits,
+    conflicts,
     wordCount,
     isOngoingRole
   }) {
+
     const candidates = [];
     const seen = new Set();
 
