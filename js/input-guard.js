@@ -1,4 +1,4 @@
-/* BriefReady — Welcome Screen + Empty, Greeting & Random Input Guard */
+/* BriefReady — Welcome Screen + Back Button + Empty, Greeting & Random Input Guard */
 (function () {
   const FALLBACK_EXAMPLE =
     "Hi, we need a modern website and logo for our bakery in Pune ASAP. We also want WhatsApp ordering and Instagram reels support. Budget is around 15k fixed.";
@@ -87,7 +87,6 @@
     let node = briefHeading.parentElement;
     let keepEl = briefHeading;
 
-    // Sirf right-side brief card ko target karein, kabhi bhi textarea wale parent ko nahi
     while (node && node.parentElement) {
       const parent = node.parentElement;
       if (
@@ -151,9 +150,9 @@
     noticeEl.className = "br-guard-notice";
     briefPanel.appendChild(noticeEl);
 
-    // Optional initial welcome screen (sirf pehli baar page khulne par, wapas kabhi nahi aayega)
     const workspaceEl = findWorkspaceContainer(textarea, briefHeading);
     let workspaceUnlocked = textarea.value.trim().length > 0;
+    let manualWelcome = false;
     let welcomeWrap = null;
 
     if (workspaceEl && workspaceEl.parentElement) {
@@ -181,6 +180,30 @@
         </div>
       `;
       workspaceEl.parentElement.insertBefore(welcomeWrap, workspaceEl);
+    }
+
+    // Top toolbar mein 'Strong Brief' ke bilkul left mein Back icon button add karein
+    const strongBtn = Array.from(document.querySelectorAll("button")).find(
+      (btn) => btn.textContent.trim().toLowerCase() === "strong brief"
+    );
+
+    if (strongBtn && strongBtn.parentElement && !document.querySelector(".br-back-btn")) {
+      const backBtn = document.createElement("button");
+      backBtn.type = "button";
+      backBtn.className = "br-back-btn";
+      backBtn.title = "Back to Start";
+      backBtn.setAttribute("aria-label", "Back to Start");
+      backBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      `;
+      backBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        showWelcomeScreen();
+      });
+      strongBtn.parentElement.insertBefore(backBtn, strongBtn);
     }
 
     // Client Follow-up Questions card guard
@@ -225,7 +248,19 @@
       }
     }
 
+    let lastStateKey = "";
+
+    function showWelcomeScreen() {
+      manualWelcome = true;
+      workspaceUnlocked = false;
+      lastStateKey = "welcome";
+      if (workspaceEl) workspaceEl.classList.add("br-welcome-hidden");
+      if (welcomeWrap) welcomeWrap.style.display = "block";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
     function unlockWorkspace() {
+      manualWelcome = false;
       workspaceUnlocked = true;
       if (workspaceEl) workspaceEl.classList.remove("br-welcome-hidden");
       if (welcomeWrap) welcomeWrap.style.display = "none";
@@ -283,14 +318,18 @@
         ?.addEventListener("click", () => loadExampleBrief("Strong Brief"));
     }
 
-    let lastStateKey = "";
-
     function evaluate() {
+      if (manualWelcome && welcomeWrap && workspaceEl) {
+        workspaceEl.classList.add("br-welcome-hidden");
+        welcomeWrap.style.display = "block";
+        lastStateKey = "welcome";
+        return;
+      }
+
       if (textarea.value.trim().length > 0 && !workspaceUnlocked) {
         unlockWorkspace();
       }
 
-      // First load par agar box khali hai toh hi welcome screen dikhao
       if (!workspaceUnlocked && welcomeWrap && workspaceEl) {
         workspaceEl.classList.add("br-welcome-hidden");
         welcomeWrap.style.display = "block";
