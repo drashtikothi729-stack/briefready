@@ -15,6 +15,19 @@
   const KEYBOARD_SMASH_REGEX =
     /(asdf|qwer|zxcv|hjkl|yuio|dfgh|cvbn|qwerty|asdfgh|zxcvbn)/i;
 
+  let toastTimer = null;
+
+  function showToast(message) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove("is-visible");
+    }, 2400);
+  }
+
   function injectStyles() {
     if (document.getElementById("br-guard-inline-styles")) return;
     const style = document.createElement("style");
@@ -318,7 +331,8 @@
           </ul>
         </div>
         <div class="br-guard-actions">
-          <button type="button" class="br-guard-btn-primary" data-br-welcome="weak">Paste Your Message</button>
+          <button type="button" class="br-guard-btn-primary" data-br-welcome="paste">Paste Your Message</button>
+          <button type="button" class="br-guard-btn-secondary" data-br-welcome="weak">See Short Example</button>
           <button type="button" class="br-guard-btn-secondary" data-br-welcome="strong">See Detailed Example</button>
         </div>
       </div>
@@ -433,13 +447,42 @@
       }
     });
 
-    function selectAllBriefText() {
-      if (!textarea.value) return;
-      textarea.focus();
-      textarea.select();
-      if (typeof textarea.setSelectionRange === "function") {
-        textarea.setSelectionRange(0, textarea.value.length);
+    async function pasteFromClipboard() {
+      let clipboardText = "";
+      let clipboardBlocked = false;
+
+      if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+        try {
+          clipboardText = await navigator.clipboard.readText();
+        } catch (err) {
+          clipboardBlocked = true;
+        }
+      } else {
+        clipboardBlocked = true;
       }
+
+      unlockWorkspace();
+
+      if (clipboardText && clipboardText.trim()) {
+        textarea.value = clipboardText;
+        textarea.scrollTop = 0;
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
+        textarea.dispatchEvent(new Event("change", { bubbles: true }));
+        textarea.focus();
+        evaluate();
+        requestAnimationFrame(evaluate);
+        setTimeout(evaluate, 100);
+        showToast("Message pasted from clipboard");
+        return;
+      }
+
+      textarea.focus();
+      evaluate();
+      showToast(
+        clipboardBlocked
+          ? "Clipboard access blocked — press Ctrl + V to paste"
+          : "Clipboard is empty — press Ctrl + V or type your message"
+      );
     }
 
     function loadExampleBrief(preferredLabel) {
@@ -458,14 +501,8 @@
       }
 
       evaluate();
-      requestAnimationFrame(() => {
-        evaluate();
-        selectAllBriefText();
-      });
-      setTimeout(() => {
-        evaluate();
-        selectAllBriefText();
-      }, 100);
+      requestAnimationFrame(evaluate);
+      setTimeout(evaluate, 100);
     }
 
     function clearInput() {
@@ -489,6 +526,9 @@
       });
     }
 
+    welcomeWrap
+      .querySelector('[data-br-welcome="paste"]')
+      ?.addEventListener("click", pasteFromClipboard);
     welcomeWrap
       .querySelector('[data-br-welcome="weak"]')
       ?.addEventListener("click", () => loadExampleBrief("Weak Brief"));
@@ -545,7 +585,8 @@
           </ul>
         </div>
         <div class="br-guard-actions">
-          <button type="button" class="br-guard-btn-primary" data-br-action="weak">Load Sample Brief</button>
+          <button type="button" class="br-guard-btn-primary" data-br-action="paste">Paste Your Message</button>
+          <button type="button" class="br-guard-btn-secondary" data-br-action="weak">See Short Example</button>
           <button type="button" class="br-guard-btn-secondary" data-br-action="strong">See Detailed Example</button>
           ${
             result.showClear
@@ -555,6 +596,7 @@
         </div>
       `;
 
+      noticeEl.querySelector('[data-br-action="paste"]')?.addEventListener("click", pasteFromClipboard);
       noticeEl.querySelector('[data-br-action="weak"]')?.addEventListener("click", () => {
         loadExampleBrief("Weak Brief");
       });
