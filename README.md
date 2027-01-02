@@ -121,3 +121,54 @@ briefready/
 └── tests/
     └── samples.json            # Sample Weak / Needs Revision / Strong briefs
 ```
+---
+
+## 5. Core Workspace, UI/UX & Live Demo
+
+> **Live Demo:** `[Drashti: Paste GitHub Pages / Netlify URL here]`
+
+### Core Scoping & Interface Modules
+- **Core Extraction & Triage Engine (`js/engine.js`, `data/rules.json`):** `[Drashti: Add 1–2 lines on sentence-level parsing, Confirmed/Unclear/Missing triage, and vague-word highlighting]`
+- **Workspace Controller, Drafts & History (`js/app.js`, `js/history.js`):** `[Drashti: Add 1–2 lines on inline editing, Save Drafts, Copy Markdown/Follow-ups, and History drawer]`
+- **Workspace Tabs (`js/tabs.js`):** `[Drashti: Add 1–2 lines explaining what tabs.js switches between]`
+- **Smart Assistant (`js/assistant.js`, `data/assistant-rules.json`, `css/assistant.css`):** `[Drashti: Add 1–2 lines explaining how Smart Assistant guides the freelancer]`
+- **Shareable Briefs (`js/share.js`):** `[Drashti: Add 1–2 lines on how client-side brief sharing works]`
+- **UI/UX & Responsive Design (`css/styles.css`):** `[Drashti: Add 1–2 lines on visual hierarchy, desktop/mobile layout, and accessibility]`
+
+---
+
+## 6. Progress Against Round 1 Plan (Change Log)
+
+| Area | Round 1 Proposal | Round 2 Delivered | Status / Explanation |
+| :--- | :--- | :--- | :--- |
+| **Core Workflow** | Paste -> Analyze -> Edit -> Copy with 3-state triage & phrase citations | End-to-end local workspace with side-by-side reference & editable sections | **100% Delivered** |
+| **Edge-Case Guardrails** | Sentence-level negation/hedging filter + short/long message fallbacks | Added `input-guard.js` blocking greetings/gibberish and handling 1,000+ word briefs cleanly | **Delivered + Expanded** |
+| **Styling Stack** | Listed Tailwind CSS in Round 1 plan | Built with clean custom Vanilla CSS (`styles.css`, `assistant.css`) | **Simplified (Zero-Dependency)** — Removed CDN/build step so app runs 100% offline |
+| **PDF Export** | Planned for Post-Hackathon Roadmap | Shipped in Round 2 as a zero-library, direct-download 2-page executive PDF (`pdf-export.js`) | **Pulled Forward from Roadmap** |
+| **Shareable Links** | Planned for Post-Hackathon Roadmap | Shipped via client-side brief sharing (`share.js`) | **Pulled Forward** |
+| **Diagnostic Suite** | Not in original MVP | Added Readiness Score, Scope Creep Detector, Hidden Dependency Detector, Decision Tracker, and Smart Assistant | **Value-Add Extensions** — Built on top of local rules without breaking non-goals |
+| **Strict Non-Goals** | No logins, no backend DB, no Gmail/Slack sync, no invoicing/Gantt PM | Strictly maintained — 100% browser-local, zero autonomous client outreach | **Maintained** |
+
+---
+
+## 7. Known Limitations
+
+1. **English-Primary Rule Matching:** Current extraction, hedging, and decision rules are tuned for English (along with Indian freelance cues like `₹`, `INR`, `UPI`, `GST`). Regional-language or heavily misspelled Hinglish chats may yield fewer automatic extractions.
+2. **Deterministic Rules vs. Semantic AI:** Because BriefReady runs 100% locally without external LLM APIs, unusual phrasing, sarcasm, or niche domain jargon outside the bundled rules may require manual edits by the freelancer.
+3. **Browser-Local Storage Only:** Saved Drafts, History, and Decision Tracker updates live in `localStorage`. Clearing browser site data or switching devices does not sync records across machines.
+4. **PDF Character Encoding:** The zero-library PDF engine uses standard Type-1 Helvetica (`WinAnsiEncoding`), normalizing emojis and non-ASCII symbols (e.g., `₹` -> `Rs.`) for reliable rendering across PDF viewers.
+
+---
+
+## 8. Future Roadmap (Next 3 Steps)
+
+1. **Domain-Specific Scoping Packs:** Selectable rule presets for Web Development, UI/UX Design, Video/Reels Production, and Copywriting so extracted deliverables and hidden dependencies match each craft closely.
+2. **Client Response Ingestion & Auto Re-Triage:** Paste a client's reply to generated follow-up questions to automatically promote resolved `Missing` / `Unclear` items into `Confirmed` while updating Readiness Score and Decision History.
+3. **Optional Hybrid AI & Tool Export (Opt-In):** An opt-in, user-supplied API mode for nuanced multilingual parsing alongside clean exports to Notion, GitHub Issues, and Figma while keeping the default offline privacy-first mode intact.
+
+---
+
+## 9. Team VEYRON
+
+- **Siddhesh Sangare** — Extraction Logic, Research, Diagnostic Modules, Testing & Presentation
+- **Drashti Kothi** — Frontend, UI/UX, Core Workspace, Demo & Presentation
