@@ -1,4 +1,4 @@
-/* BriefReady — Empty, Greeting & Random Input Guard */
+/* BriefReady — Welcome Screen + Empty, Greeting & Random Input Guard */
 (function () {
   const FALLBACK_EXAMPLE =
     "Hi, we need a modern website and logo for our bakery in Pune ASAP. We also want WhatsApp ordering and Instagram reels support. Budget is around 15k fixed.";
@@ -20,9 +20,9 @@
         valid: false,
         type: "empty",
         badge: "Ready for Input",
-        title: "Paste a client message to generate a brief",
+        title: "Waiting for your client message",
         message:
-          "Drop a raw WhatsApp chat, Upwork inquiry, or client email in the left box. BriefReady will extract confirmed details, flag missing scope, and draft follow-up questions.",
+          "Start typing or press Ctrl + V in the left box to paste a WhatsApp chat, Upwork inquiry, or client email. Your structured brief will appear here automatically.",
         showClear: false,
       };
     }
@@ -31,7 +31,6 @@
     const lettersOnly = text.replace(/[^a-zA-Z]/g, "");
     const hasProjectSignal = PROJECT_SIGNAL_REGEX.test(text);
 
-    // 1. Pure greeting or one-word test ("hello", "hi", "testing")
     if (GREETING_ONLY_REGEX.test(text)) {
       return {
         valid: false,
@@ -39,12 +38,11 @@
         badge: "No Project Details Found",
         title: "This looks like a greeting, not a project brief",
         message:
-          "We didn't find any project goals, deliverables, timeline, or budget in this text. Paste the actual client requirement message—or try a sample brief below.",
+          "We didn't find any project goals, deliverables, timeline, or budget in this text. Paste the actual client requirement message in the left box—or load a sample brief below.",
         showClear: true,
       };
     }
 
-    // 2. Symbols/numbers only, repeated characters ("aaaaaa"), or keyboard smash
     const hasRepeatedChars = /(.)\1{4,}/i.test(text);
     const hasAbsurdToken = words.some(
       (w) => w.length > 28 && !w.includes("http") && !w.includes("/") && !w.includes("@")
@@ -70,7 +68,6 @@
       };
     }
 
-    // 3. Short casual text with zero project/freelance context
     if (!hasProjectSignal && (words.length < 18 || text.length < 90)) {
       return {
         valid: false,
@@ -86,6 +83,49 @@
     return { valid: true, type: "valid" };
   }
 
+  function findRightBriefPanel(briefHeading, textarea) {
+    let node = briefHeading.parentElement;
+    let keepEl = briefHeading;
+
+    // Sirf right-side brief card ko target karein, kabhi bhi textarea wale parent ko nahi
+    while (node && node.parentElement) {
+      const parent = node.parentElement;
+      if (
+        parent === document.body ||
+        parent === document.documentElement ||
+        parent.tagName === "MAIN" ||
+        parent.contains(textarea)
+      ) {
+        break;
+      }
+
+      const nodeTextLen = (node.textContent || "").trim().length;
+      const headingTextLen = (briefHeading.textContent || "").trim().length;
+      if (node.children.length <= 2 && nodeTextLen <= headingTextLen + 80) {
+        keepEl = node;
+        node = parent;
+      } else {
+        break;
+      }
+    }
+
+    if (!node || node.contains(textarea)) return null;
+    return { panel: node, keepEl };
+  }
+
+  function findWorkspaceContainer(textarea, briefHeading) {
+    const mainEl = document.querySelector("main");
+    if (mainEl && mainEl.contains(textarea) && mainEl.contains(briefHeading)) {
+      return mainEl;
+    }
+    let el = textarea.parentElement;
+    while (el && el !== document.body) {
+      if (el.contains(briefHeading)) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
   function initGuard() {
     const textarea =
       document.querySelector(".input-card textarea") ||
@@ -94,31 +134,57 @@
 
     if (!textarea) return;
 
-    // Locate the Actionable Project Brief panel safely
     const briefHeading = Array.from(
       document.querySelectorAll("h1, h2, h3, h4, .card-title, .panel-title, .section-title")
     ).find((el) => el.textContent.trim().toLowerCase().includes("actionable project brief"));
 
     if (!briefHeading) return;
 
-    let briefPanel = briefHeading.parentElement;
-    let briefKeepEl = briefHeading;
-    if (briefPanel && briefPanel.children.length <= 2 && briefPanel.parentElement) {
-      briefKeepEl = briefPanel;
-      briefPanel = briefPanel.parentElement;
-    }
+    const rightTarget = findRightBriefPanel(briefHeading, textarea);
+    if (!rightTarget) return;
 
+    const briefPanel = rightTarget.panel;
     briefPanel.classList.add("br-guard-panel");
-    briefKeepEl.classList.add("br-guard-keep");
+    rightTarget.keepEl.classList.add("br-guard-keep");
 
-    // Create helpful notice container inside the right brief panel
     const noticeEl = document.createElement("div");
     noticeEl.className = "br-guard-notice";
     briefPanel.appendChild(noticeEl);
 
-    // Locate Client Follow-up Questions card safely
+    // Optional initial welcome screen (sirf pehli baar page khulne par, wapas kabhi nahi aayega)
+    const workspaceEl = findWorkspaceContainer(textarea, briefHeading);
+    let workspaceUnlocked = textarea.value.trim().length > 0;
+    let welcomeWrap = null;
+
+    if (workspaceEl && workspaceEl.parentElement) {
+      welcomeWrap = document.createElement("div");
+      welcomeWrap.className = "br-welcome-wrap";
+      welcomeWrap.innerHTML = `
+        <div class="br-guard-notice br-welcome-card">
+          <div class="br-guard-badge">Ready for Input</div>
+          <h3 class="br-guard-title">Paste a client message to generate a brief</h3>
+          <p class="br-guard-desc">
+            Drop a raw WhatsApp chat, Upwork inquiry, or client email in the workspace. BriefReady will extract confirmed details, flag missing scope, and draft follow-up questions.
+          </p>
+          <div class="br-guard-tips">
+            <div class="br-guard-tips-label">What works best here:</div>
+            <ul>
+              <li>A raw WhatsApp, email, or DM from a client</li>
+              <li>Project type or goal (e.g., website, reels, branding, app)</li>
+              <li>Any rough timeline, budget, or vague words like "ASAP" / "modern"</li>
+            </ul>
+          </div>
+          <div class="br-guard-actions">
+            <button type="button" class="br-guard-btn-primary" data-br-welcome="weak">Paste Your Message</button>
+            <button type="button" class="br-guard-btn-secondary" data-br-welcome="strong">See Detailed Example</button>
+          </div>
+        </div>
+      `;
+      workspaceEl.parentElement.insertBefore(welcomeWrap, workspaceEl);
+    }
+
+    // Client Follow-up Questions card guard
     const followupCard = document.querySelector(".followup-card");
-    let followupNoticeEl = null;
     if (followupCard) {
       followupCard.classList.add("br-guard-followup");
       const fHeading = followupCard.querySelector(
@@ -132,14 +198,14 @@
             : fHeading;
         fKeep.classList.add("br-guard-keep");
       }
-      followupNoticeEl = document.createElement("div");
+      const followupNoticeEl = document.createElement("div");
       followupNoticeEl.className = "br-guard-followup-msg";
       followupNoticeEl.textContent =
         "Follow-up questions will appear here once a valid client message is pasted above.";
       followupCard.appendChild(followupNoticeEl);
     }
 
-    // Locate Input Diagnostics pills under the textarea (optional)
+    // Input Diagnostics pills under textarea
     const inputCard = textarea.closest(".input-card");
     let diagPillsRow = null;
     let diagNeutralEl = null;
@@ -159,7 +225,13 @@
       }
     }
 
-       function selectAllBriefText() {
+    function unlockWorkspace() {
+      workspaceUnlocked = true;
+      if (workspaceEl) workspaceEl.classList.remove("br-welcome-hidden");
+      if (welcomeWrap) welcomeWrap.style.display = "none";
+    }
+
+    function selectAllBriefText() {
       if (!textarea.value) return;
       textarea.focus();
       textarea.select();
@@ -169,6 +241,8 @@
     }
 
     function loadExampleBrief(preferredLabel) {
+      unlockWorkspace();
+
       const sampleBtn = Array.from(document.querySelectorAll("button")).find(
         (btn) => btn.textContent.trim().toLowerCase() === preferredLabel.toLowerCase()
       );
@@ -180,7 +254,6 @@
         textarea.dispatchEvent(new Event("change", { bubbles: true }));
       }
 
-      // Pehle workspace visible karein, phir poora text blue select karein
       evaluate();
       requestAnimationFrame(() => {
         evaluate();
@@ -193,6 +266,7 @@
     }
 
     function clearInput() {
+      unlockWorkspace();
       textarea.value = "";
       textarea.dispatchEvent(new Event("input", { bubbles: true }));
       textarea.dispatchEvent(new Event("change", { bubbles: true }));
@@ -200,11 +274,35 @@
       setTimeout(evaluate, 50);
     }
 
+    if (welcomeWrap) {
+      welcomeWrap
+        .querySelector('[data-br-welcome="weak"]')
+        ?.addEventListener("click", () => loadExampleBrief("Weak Brief"));
+      welcomeWrap
+        .querySelector('[data-br-welcome="strong"]')
+        ?.addEventListener("click", () => loadExampleBrief("Strong Brief"));
+    }
+
     let lastStateKey = "";
 
     function evaluate() {
+      if (textarea.value.trim().length > 0 && !workspaceUnlocked) {
+        unlockWorkspace();
+      }
+
+      // First load par agar box khali hai toh hi welcome screen dikhao
+      if (!workspaceUnlocked && welcomeWrap && workspaceEl) {
+        workspaceEl.classList.add("br-welcome-hidden");
+        welcomeWrap.style.display = "block";
+        lastStateKey = "welcome";
+        return;
+      }
+
+      if (workspaceEl) workspaceEl.classList.remove("br-welcome-hidden");
+      if (welcomeWrap) welcomeWrap.style.display = "none";
+
       const result = validateMessage(textarea.value);
-      const stateKey = result.valid ? "valid" : result.type;
+      const stateKey = `ws:${result.valid ? "valid" : result.type}`;
 
       if (stateKey === lastStateKey) return;
       lastStateKey = stateKey;
@@ -230,8 +328,8 @@
           </ul>
         </div>
         <div class="br-guard-actions">
-          <button type="button" class="br-guard-btn-primary" data-br-action="weak">Try Example Brief</button>
-          <button type="button" class="br-guard-btn-secondary" data-br-action="strong">Try Detailed Brief</button>
+          <button type="button" class="br-guard-btn-primary" data-br-action="weak">Load Sample Brief</button>
+          <button type="button" class="br-guard-btn-secondary" data-br-action="strong">See Detailed Example</button>
           ${
             result.showClear
               ? '<button type="button" class="br-guard-btn-ghost" data-br-action="clear">Clear Input</button>'
@@ -258,7 +356,6 @@
     textarea.addEventListener("change", evaluate);
     document.addEventListener("click", () => setTimeout(evaluate, 60));
 
-    // Initial check on page load
     evaluate();
     setTimeout(evaluate, 200);
   }

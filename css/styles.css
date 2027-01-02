@@ -1840,3 +1840,18 @@ body {
   color: #6b655c;
   border: 1px solid #e4ddd0;
 }
+/* Welcome Screen Wrapper — Initial Load Only */
+.br-welcome-hidden {
+  display: none !important;
+}
+
+.br-welcome-wrap {
+  display: none;
+  max-width: 1120px;
+  margin: 28px auto;
+  padding: 0 24px;
+}
+
+.br-welcome-wrap .br-welcome-card {
+  display: block;
+}
