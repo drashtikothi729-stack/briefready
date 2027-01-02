@@ -333,10 +333,11 @@
     const inrHits = [];
     const usdHits = [];
 
-    const inrPatterns = [
-      /(?:₹|rs\.?|inr)\s*(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|lakhs|crore|crores)?/gi,
-      /\b(\d[\d,]*(?:\.\d+)?)\s*(k|thousand|lakh|lakhs|crore|crores)?\s*(?:rupees?|rs\.?|inr)\b/gi
+      const inrPatterns = [
+      /(?:₹|rs\.?|inr)\s*(\d(?:[\d,]*\d)?(?:\.\d+)?)\s*(k|thousand|lakh|lakhs|crore|crores)?/gi,
+      /\b(\d(?:[\d,]*\d)?(?:\.\d+)?)\s*(k|thousand|lakh|lakhs|crore|crores)?\s*(?:rupees?|rs\.?|inr)\b/gi
     ];
+
     for (const rx of inrPatterns) {
       let m;
       while ((m = rx.exec(text)) !== null) {
@@ -345,10 +346,11 @@
       }
     }
 
-    const usdPatterns = [
-      /(?:\$|usd)\s*(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?/gi,
-      /\b(\d[\d,]*(?:\.\d+)?)\s*(k|thousand)?\s*(?:dollars?|bucks|usd)\b/gi
+     const usdPatterns = [
+      /(?:\$|usd)\s*(\d(?:[\d,]*\d)?(?:\.\d+)?)\s*(k|thousand)?/gi,
+      /\b(\d(?:[\d,]*\d)?(?:\.\d+)?)\s*(k|thousand)?\s*(?:dollars?|bucks|usd)\b/gi
     ];
+
     for (const rx of usdPatterns) {
       let m;
       while ((m = rx.exec(text)) !== null) {
