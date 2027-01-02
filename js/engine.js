@@ -166,7 +166,7 @@
     return chosen.sort((a, b) => a.start - b.start);
   }
 
-  /* Detect ALL matching project types (not just the first one) */
+  /* Detect ALL matching project types */
   function detectProjectTypes(text, projectTypes) {
     const found = [];
     for (const type of projectTypes || []) {
@@ -242,7 +242,8 @@
     return { riskHits, riskHighlights };
   }
 
-    function extractClauseSnippet(text, index, matchLen) {
+  /* Extract clean sentence/clause quote around a matched span */
+  function extractClauseSnippet(text, index, matchLen) {
     const boundaries = ['\n', '.', '!', '?', ';'];
     let segStart = 0;
     for (const ch of boundaries) {
@@ -324,7 +325,6 @@
       }
     }
 
-    /* Check highest stated budget so a small example figure doesn't false-trigger */
     if (inrHits.length > 0) {
       const highestInr = inrHits.reduce((best, cur) => (cur.val > best.val ? cur : best), inrHits[0]);
       if (highestInr.val <= maxInr) {
@@ -348,6 +348,7 @@
     return findFirstMatch(text, ['\\b(?:tight budget|low budget|very limited budget|small budget|cheap)\\b'], false);
   }
 
+  /* Detect logical requirement contradictions & feasibility mismatches */
   function detectConflicts(text, conflictRules, context) {
     const conflicts = [];
     const seen = new Set();
@@ -389,7 +390,6 @@
   }
 
   function getSectionMeta(rulesConfig, key, fallbackTitle) {
-
     const configured = (rulesConfig && rulesConfig.sections && rulesConfig.sections[key]) || {};
     return {
       title: configured.title || fallbackTitle,
@@ -480,7 +480,6 @@
 
     const recommendedStack = [];
     if (visible) {
-      /* Pick the most complex tech project type for stack suggestions */
       const stackOrder = ['mobile-app', 'webapp', 'ecommerce', 'website'];
       const primaryTechType =
         stackOrder.find((id) => matchedTechTypes.some((pt) => pt.id === id)) || 'default';
@@ -533,7 +532,6 @@
         techScope: null,
         conflicts: []
       };
-
     }
 
     const projectTypes = detectProjectTypes(text, config.projectTypes);
@@ -896,7 +894,10 @@
       addChecklistItem('confirm-audience', 'Request brand assets and confirm target audience');
     }
 
-    /* Append specific risk-driven checklist actions */
+    /* Append conflict & risk-driven checklist actions */
+    for (const conflict of conflicts.slice(0, 3)) {
+      addChecklistItem(`conflict-${conflict.id}`, `Resolve conflict: ${conflict.title}`);
+    }
     for (const risk of riskHits.slice(0, 5)) {
       if (risk.checklistText) {
         addChecklistItem(`risk-${risk.id}`, risk.checklistText);
@@ -922,7 +923,7 @@
     const chips = [];
     const distinctVagueCount = uniqueLabels(activeVague.map((v) => v.phrase)).length;
 
-        if (conflicts.length > 0) {
+    if (conflicts.length > 0) {
       chips.push({
         kind: 'missing',
         label: `${conflicts.length} Requirement ${conflicts.length === 1 ? 'Conflict' : 'Conflicts'}`
@@ -936,7 +937,6 @@
       });
     }
 
-
     if (distinctVagueCount > 0) {
       chips.push({
         kind: 'unclear',
@@ -949,7 +949,7 @@
         kind: 'missing',
         label: `${summary.missing} Critical Missing ${summary.missing === 1 ? 'Item' : 'Items'}`
       });
-    } else if (activeCritical.length > 0 && riskHits.length === 0) {
+    } else if (activeCritical.length > 0 && riskHits.length === 0 && conflicts.length === 0) {
       chips.push({
         kind: 'missing',
         label: `${uniqueLabels(activeCritical.map((c) => c.phrase)).length} Unresolved Flag${activeCritical.length === 1 ? '' : 's'}`
@@ -998,7 +998,7 @@
     };
   }
 
-    function buildFollowupMessage({
+  function buildFollowupMessage({
     projectTypes,
     sections,
     activeVague,
@@ -1008,7 +1008,6 @@
     wordCount,
     isOngoingRole
   }) {
-
     const candidates = [];
     const seen = new Set();
 
@@ -1024,6 +1023,13 @@
     const byId = {};
     for (const sec of sections) {
       byId[sec.id] = sec;
+    }
+
+    /* 0. Highest priority: Direct requirement conflicts & feasibility mismatches */
+    for (const conflict of conflicts || []) {
+      if (conflict.question) {
+        queueQuestion(conflict.kind === 'logical' ? 105 : 98, conflict.question);
+      }
     }
 
     /* 1. High-priority commercial, multi-scope, revision, approval, and asset risks */
@@ -1060,7 +1066,7 @@
       queueQuestion(68, 'What is the firm target launch date, and what milestones do we need to hit along the way?');
     }
 
-    /* 3. Scope clarity & vague wording (lower priority than commercial/phasing risks) */
+    /* 3. Scope clarity & vague wording (lower priority than conflicts & commercial risks) */
     const scopeVague = activeVague.filter((v) => v.category === 'scope' && v.question);
     if (byId.scope && byId.scope.status !== 'confirmed') {
       if (scopeVague.length > 0) {
@@ -1081,11 +1087,12 @@
       queueQuestion(52, 'Who is the primary target audience, and do you have existing brand assets or copy ready?');
     }
 
-    /* Dynamically scale question cap based on brief length & risk density */
+    /* Dynamically scale question cap based on brief length, conflicts & risk density */
+    const issueCount = (riskHits ? riskHits.length : 0) + (conflicts ? conflicts.length : 0);
     const maxQuestions =
-      wordCount >= 200 || (riskHits && riskHits.length >= 3)
+      wordCount >= 200 || issueCount >= 3
         ? 8
-        : wordCount >= 100 || (riskHits && riskHits.length >= 2)
+        : wordCount >= 100 || issueCount >= 2
           ? 6
           : 5;
 
@@ -1102,7 +1109,7 @@
     }
 
     const intro =
-      projectTypes && projectTypes.length > 1
+      (projectTypes && projectTypes.length > 1) || (conflicts && conflicts.length > 0)
         ? "Hi! Thanks for sharing all the details. Before we jump on a call and quote this accurately, could you clarify a few key scope and terms questions:"
         : `Hi! Excited about this project. To make sure we're aligned on the ${projectLabel}, could you clarify:`;
 
@@ -1123,6 +1130,17 @@
       `> **Confirmed:** ${summary.confirmed} | **Unclear:** ${summary.unclear} | **Missing:** ${summary.missing}`,
       ''
     ];
+
+    if (Array.isArray(data.conflicts) && data.conflicts.length > 0) {
+      lines.push('## Potential Requirement Conflicts');
+      for (const c of data.conflicts) {
+        lines.push(`### [${c.badge}] ${c.title}`);
+        lines.push(`- **Requirement A:** "${c.reqA}"`);
+        lines.push(`- **Requirement B:** "${c.reqB}"`);
+        if (c.question) lines.push(`- **Suggested Clarification:** ${c.question}`);
+        lines.push('');
+      }
+    }
 
     for (const sec of data.sections || []) {
       const label = String(sec.badgeLabel || sec.status || '').toUpperCase();
@@ -1184,7 +1202,8 @@
         unclear: result.summary.unclear,
         missing: result.summary.missing,
         highlights: result.highlights.length,
-        sections: result.sections.length
+        sections: result.sections.length,
+        conflicts: result.conflicts.length
       };
     });
   }
