@@ -36,6 +36,12 @@
   <main class="container main-content">
     <!-- Sample Toolbar -->
     <nav class="sample-toolbar" aria-label="Sample client requests">
+            <button type="button" class="br-back-btn" id="br-back-btn" title="Back to Start" aria-label="Back to Start">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="19" y1="12" x2="5" y2="12"></line>
+          <polyline points="12 19 5 12 12 5"></polyline>
+        </svg>
+      </button>
       <div class="sample-buttons" id="sample-buttons"></div>
       <button type="button" class="btn-clear-icon" id="clear-btn" title="Clear Workspace" aria-label="Clear Workspace">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -376,10 +382,12 @@
     </div>
   </aside>
 
-  <script src="js/engine.js"></script>
+    <script src="js/engine.js"></script>
   <script src="js/app.js"></script>
   <script src="js/history.js"></script>
   <script src="js/assistant.js"></script>
-    <script src="js/share.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/input-guard.js?v=4"></script>
+  <script src="js/dynamic-layout.js"></script>
 </body>
 </html>
