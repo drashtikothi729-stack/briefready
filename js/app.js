@@ -24,7 +24,8 @@
     activeSampleId: null,
     drafts: [],
     debounceTimer: null,
-    toastTimer: null
+    toastTimer: null,
+    isApplyingTab: false
   };
 
   const els = {
@@ -297,6 +298,70 @@
     });
   }
 
+  function getConflictCardEl() {
+    let el = document.getElementById('conflict-detector-card');
+    if (!el && els.briefSections && els.briefSections.parentNode) {
+      el = document.createElement('section');
+      el.id = 'conflict-detector-card';
+      el.className = 'conflict-detector-card';
+      el.setAttribute('aria-label', 'Potential Requirement Conflicts');
+      el.hidden = true;
+      els.briefSections.insertAdjacentElement('beforebegin', el);
+    }
+    return el;
+  }
+
+  function renderConflicts(conflicts) {
+    const container = getConflictCardEl();
+    if (!container) return;
+
+    if (!Array.isArray(conflicts) || conflicts.length === 0) {
+      container.hidden = true;
+      container.innerHTML = '';
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="conflict-header">
+        <span class="conflict-header-icon" aria-hidden="true">⚠</span>
+        <h3 class="conflict-header-title">Potential Requirement Conflict${conflicts.length === 1 ? '' : 's'} (${conflicts.length})</h3>
+      </div>
+      <div class="conflict-list">
+        ${conflicts
+          .map(
+            (c) => `
+          <article class="conflict-item is-${c.kind === 'feasibility' ? 'feasibility' : 'logical'}">
+            <div class="conflict-item-top">
+              <span class="conflict-kind-badge">${escapeHtml(c.badge)}</span>
+              <strong class="conflict-item-title">${escapeHtml(c.title)}</strong>
+            </div>
+            <div class="conflict-pair">
+              <div class="conflict-quote">
+                <span class="conflict-quote-label">Requirement A</span>
+                <p>"${escapeHtml(c.reqA)}"</p>
+              </div>
+              <div class="conflict-quote">
+                <span class="conflict-quote-label">Requirement B</span>
+                <p>"${escapeHtml(c.reqB)}"</p>
+              </div>
+            </div>
+            ${
+              c.question
+                ? `<div class="conflict-clarify">
+                    <span class="conflict-clarify-label">Suggested Clarification</span>
+                    <p>"${escapeHtml(c.question)}"</p>
+                  </div>`
+                : ''
+            }
+          </article>
+        `
+          )
+          .join('')}
+      </div>
+    `;
+    container.hidden = false;
+  }
+
   function getTechScopeEl() {
     let el = document.getElementById('tech-scope-card');
     if (!el && els.briefSections && els.briefSections.parentNode) {
@@ -462,6 +527,7 @@
     renderDiagnostics(null);
     renderSummary(null);
     renderMetaGrid(null);
+    renderConflicts([]);
     renderBriefSections([]);
     renderTechScope(null);
     renderChecklist([]);
@@ -477,13 +543,15 @@
       sections: Array.isArray(brief.sections) ? brief.sections.map((s) => ({ ...s })) : [],
       checklist: Array.isArray(brief.checklist) ? brief.checklist.map((c) => ({ ...c })) : [],
       followupMessage: brief.followupMessage || '',
-      techScope: brief.techScope ? JSON.parse(JSON.stringify(brief.techScope)) : null
+      techScope: brief.techScope ? JSON.parse(JSON.stringify(brief.techScope)) : null,
+      conflicts: Array.isArray(brief.conflicts) ? brief.conflicts.map((c) => ({ ...c })) : []
     };
 
     renderHighlights(rawText, state.currentBrief.highlights);
     renderDiagnostics(state.currentBrief.diagnostics);
     renderSummary(state.currentBrief.summary);
     renderMetaGrid(state.currentBrief);
+    renderConflicts(state.currentBrief.conflicts);
     renderBriefSections(state.currentBrief.sections);
     renderTechScope(state.currentBrief.techScope);
     renderChecklist(state.currentBrief.checklist);
@@ -636,7 +704,8 @@
       sections: state.currentBrief.sections.map((s) => ({ ...s })),
       checklist: state.currentBrief.checklist.map((c) => ({ ...c })),
       followupMessage: els.followupOutput.value,
-      techScope: state.currentBrief.techScope ? JSON.parse(JSON.stringify(state.currentBrief.techScope)) : null
+      techScope: state.currentBrief.techScope ? JSON.parse(JSON.stringify(state.currentBrief.techScope)) : null,
+      conflicts: (state.currentBrief.conflicts || []).map((c) => ({ ...c }))
     };
 
     state.drafts.unshift(draft);
@@ -738,6 +807,7 @@
 
   function bindEvents() {
     els.chatInput.addEventListener('input', () => {
+      if (state.isApplyingTab) return;
       state.activeSampleId = null;
       updateSampleActiveState();
       clearTimeout(state.debounceTimer);
@@ -801,6 +871,7 @@
       clearNotice();
       renderSampleButtons();
       renderEmptyWorkspace();
+      document.dispatchEvent(new CustomEvent('briefready:ready'));
     } catch (err) {
       console.error(err);
       showNotice(
@@ -809,6 +880,40 @@
       );
     }
   }
+
+  window.BriefReadyApp = {
+    isReady() {
+      return Boolean(state.rulesConfig);
+    },
+    getSnapshot() {
+      return {
+        rawInput: els.chatInput.value,
+        brief: state.currentBrief
+          ? {
+              ...state.currentBrief,
+              followupMessage: els.followupOutput.value
+            }
+          : null
+      };
+    },
+    loadSnapshot(rawInput, cachedBrief) {
+      clearTimeout(state.debounceTimer);
+      state.isApplyingTab = true;
+      try {
+        els.chatInput.value = rawInput || '';
+        if (cachedBrief && rawInput && rawInput.trim()) {
+          applyBriefToView(cachedBrief, rawInput);
+        } else if (rawInput && rawInput.trim()) {
+          runAnalysis();
+        } else {
+          renderEmptyWorkspace();
+        }
+        els.chatInput.dispatchEvent(new Event('input', { bubbles: true }));
+      } finally {
+        state.isApplyingTab = false;
+      }
+    }
+  };
 
   init();
 })();
