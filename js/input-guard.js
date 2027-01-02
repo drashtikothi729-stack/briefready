@@ -1,4 +1,4 @@
-/* BriefReady — Welcome Screen + Back Button + Empty/Invalid Input Guard */
+/* BriefReady — Welcome Screen + Browser Back/Forward Sync + Input Guard */
 (function () {
   if (window.__brInputGuardInitialized) return;
   window.__brInputGuardInitialized = true;
@@ -327,21 +327,111 @@
 
     let lastStateKey = "";
 
-    function showWelcomeScreen() {
+    // Browser History API helpers (takki browser ka Back button site ke andar hi rahe)
+    function pushWorkspaceHistory() {
+      try {
+        const st = window.history.state;
+        if (!st || !st.brApp || st.brView !== "workspace") {
+          window.history.pushState({ brApp: true, brView: "workspace" }, "");
+        }
+      } catch (err) {
+        // file:// ya restricted context mein gracefully ignore karein
+      }
+    }
+
+    function initBrowserHistory() {
+      try {
+        if (workspaceUnlocked) {
+          window.history.replaceState({ brApp: true, brView: "welcome" }, "");
+          window.history.pushState({ brApp: true, brView: "workspace" }, "");
+        } else {
+          window.history.replaceState({ brApp: true, brView: "welcome" }, "");
+        }
+      } catch (err) {
+        // ignore
+      }
+    }
+
+    function closeAnyOpenOverlay() {
+      const modalPairs = [
+        ["how-it-works-modal", "close-how-modal-btn"],
+        ["drafts-modal", "close-drafts-modal-btn"],
+        ["share-modal", "close-share-modal-btn"],
+      ];
+      for (const [modalId, closeId] of modalPairs) {
+        const modal = document.getElementById(modalId);
+        if (modal && !modal.hidden) {
+          const closeBtn = document.getElementById(closeId);
+          if (closeBtn) closeBtn.click();
+          else modal.hidden = true;
+          return true;
+        }
+      }
+      const historyDrawer = document.getElementById("history-drawer");
+      if (historyDrawer && historyDrawer.getAttribute("aria-hidden") === "false") {
+        const closeBtn = document.getElementById("history-close");
+        if (closeBtn) closeBtn.click();
+        return true;
+      }
+      return false;
+    }
+
+    function showWelcomeScreen(options) {
+      const fromPopState = options && options.fromPopState;
       manualWelcome = true;
       workspaceUnlocked = false;
       lastStateKey = "welcome";
       workspaceEl.classList.add("br-welcome-hidden");
       welcomeWrap.style.display = "block";
       window.scrollTo({ top: 0, behavior: "smooth" });
+
+      if (!fromPopState) {
+        try {
+          const st = window.history.state;
+          if (st && st.brApp && st.brView === "workspace") {
+            window.history.back();
+          } else {
+            window.history.replaceState({ brApp: true, brView: "welcome" }, "");
+          }
+        } catch (err) {
+          // ignore
+        }
+      }
     }
 
-    function unlockWorkspace() {
+    function unlockWorkspace(options) {
+      const fromPopState = options && options.fromPopState;
       manualWelcome = false;
       workspaceUnlocked = true;
       workspaceEl.classList.remove("br-welcome-hidden");
       welcomeWrap.style.display = "none";
+
+      if (!fromPopState) {
+        pushWorkspaceHistory();
+      }
     }
+
+    // Browser ka top-left Back / Forward button handle karein
+    window.addEventListener("popstate", function (event) {
+      const st = event.state;
+
+      // Agar Workspace mein koi modal ya History drawer khula tha, toh pehle use band karein
+      if (workspaceUnlocked && closeAnyOpenOverlay()) {
+        pushWorkspaceHistory();
+        return;
+      }
+
+      if (st && st.brApp && st.brView === "workspace") {
+        unlockWorkspace({ fromPopState: true });
+        evaluate();
+        return;
+      }
+
+      // Workspace se browser Back dabane par bahar jaane ke bajaye Welcome screen par aayein
+      if (workspaceUnlocked || (st && st.brApp && st.brView === "welcome")) {
+        showWelcomeScreen({ fromPopState: true });
+      }
+    });
 
     function selectAllBriefText() {
       if (!textarea.value) return;
@@ -479,6 +569,7 @@
       if (diagNeutralEl) diagNeutralEl.style.display = "flex";
     }
 
+    initBrowserHistory();
     textarea.addEventListener("input", evaluate);
     textarea.addEventListener("change", evaluate);
     document.addEventListener("click", () => setTimeout(evaluate, 80));
