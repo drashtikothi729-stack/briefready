@@ -1881,3 +1881,154 @@ body {
 .br-back-btn:active {
   transform: scale(0.96);
 }
+/* ===== Multi-Brief Workspace Tab Bar ===== */
+.brief-tabs-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #e6dfd3;
+}
+
+.brief-tabs-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: 2px 0;
+}
+
+.brief-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 210px;
+  min-width: 96px;
+  padding: 7px 10px 7px 12px;
+  border-radius: 10px;
+  border: 1px solid #e4ddd0;
+  background: #f4f0e8;
+  color: #5c564c;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.brief-tab:hover {
+  background: #ede7dc;
+  color: #1f1f1f;
+}
+
+.brief-tab.is-active {
+  background: #ffffff;
+  border-color: #cfc5b4;
+  color: #1f1f1f;
+  box-shadow: 0 2px 6px rgba(31, 31, 31, 0.06);
+}
+
+.brief-tab-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #c7bfb1;
+  flex-shrink: 0;
+}
+
+.brief-tab-dot.is-confirmed {
+  background: #2d6a4f;
+}
+
+.brief-tab-dot.is-unclear {
+  background: #d97706;
+}
+
+.brief-tab-dot.is-missing {
+  background: #c53030;
+}
+
+.brief-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  text-align: left;
+  user-select: none;
+}
+
+.brief-tab-rename-input {
+  width: 120px;
+  padding: 1px 4px;
+  border: 1px solid #5b5041;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #1f1f1f;
+  font: inherit;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.brief-tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #7c7467;
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.brief-tab-close:hover {
+  background: #e6dfd3;
+  color: #1f1f1f;
+}
+
+.brief-tab-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px dashed #c8bfb0;
+  background: #faf8f4;
+  color: #3f3a32;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.brief-tab-add:hover {
+  background: #ffffff;
+  border-style: solid;
+  border-color: #5b5041;
+  color: #1f1f1f;
+}
+
+.brief-tab-add:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+@media print {
+  .brief-tabs-bar {
+    display: none !important;
+  }
+}
