@@ -242,7 +242,12 @@
     return { riskHits, riskHighlights };
   }
 
-  /* Extract clean sentence/clause quote around a matched span */
+  function capitalizeFirst(str) {
+    const clean = String(str || '').trim();
+    return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : '';
+  }
+
+  /* Extract clean sub-clause quote around a matched span so Requirement A & B stay distinct */
   function extractClauseSnippet(text, index, matchLen) {
     const boundaries = ['\n', '.', '!', '?', ';'];
     let segStart = 0;
@@ -255,13 +260,40 @@
       const pos = text.indexOf(ch, index + matchLen);
       if (pos !== -1 && pos < segEnd) segEnd = pos;
     }
-    let snippet = text.slice(segStart, segEnd).replace(/\s+/g, ' ').trim();
+
+    const sentence = text.slice(segStart, segEnd);
+    const relStart = index - segStart;
+    const relEnd = relStart + matchLen;
+
+    const splitter = /,\s*(?:but|and|yet|however|while|although|though)\b\s*|\s+(?:but|however|while|although|though)\s+|\s*[—–]\s*/gi;
+    let clauseStart = 0;
+    let clauseEnd = sentence.length;
+    let m;
+    while ((m = splitter.exec(sentence)) !== null) {
+      const splitStart = m.index;
+      const splitEnd = m.index + m[0].length;
+      if (splitEnd <= relStart) {
+        clauseStart = splitEnd;
+      } else if (splitStart >= relEnd) {
+        clauseEnd = splitStart;
+        break;
+      }
+    }
+
+    let snippet = sentence
+      .slice(clauseStart, clauseEnd)
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^(?:also|plus|and|but|however|so|then),?\s+/i, '')
+      .trim();
+
     if (snippet.length > 115) {
-      const rel = Math.max(0, index - segStart - 25);
+      const rel = Math.max(0, relStart - clauseStart - 25);
       snippet = `${rel > 0 ? '…' : ''}${snippet.slice(rel, rel + 108).trim()}…`;
     }
-    return snippet || text.slice(index, index + matchLen).trim();
+    return capitalizeFirst(snippet || text.slice(index, index + matchLen).trim());
   }
+
 
   function findFirstMatch(text, patterns, ignoreNegated = false) {
     for (const pattern of patterns || []) {
@@ -375,15 +407,23 @@
       if (!hitB) continue;
 
       seen.add(rule.id);
+            let reqA = hitA.snippet;
+      let reqB = hitB.snippet;
+      if (reqA.toLowerCase() === reqB.toLowerCase()) {
+        reqA = capitalizeFirst(hitA.text);
+        reqB = capitalizeFirst(hitB.text);
+      }
+
       conflicts.push({
         id: rule.id,
         kind: rule.kind || 'logical',
         badge: rule.badge || 'Potential Conflict',
         title: rule.title || 'Potential Requirement Conflict',
-        reqA: hitA.snippet,
-        reqB: hitB.snippet,
+        reqA,
+        reqB,
         question: rule.question || ''
       });
+
     }
 
     return conflicts;
