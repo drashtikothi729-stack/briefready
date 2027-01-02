@@ -1,5 +1,5 @@
 {
-  "version": "2.0.0",
+  "version": "2.1.0",
   "sections": {
     "core": {
       "title": "Project Core",
@@ -54,22 +54,26 @@
         "e-commerce",
         "online store",
         "shopify store",
-        "woocommerce"
+        "woocommerce",
+        "d2c brand"
       ],
       "coreSummary": "Project type: e-commerce store, as stated by the client."
     },
     {
       "id": "webapp",
-      "label": "web app",
+      "label": "web app / portal",
       "keywords": [
         "web app",
         "saas",
         "dashboard",
         "portal",
         "platform",
-        "crm"
+        "crm",
+        "erp",
+        "dealer portal",
+        "backend portal"
       ],
-      "coreSummary": "Project type: web app, as stated by the client."
+      "coreSummary": "Project type: web app / portal, as stated by the client."
     },
     {
       "id": "mobile-app",
@@ -91,21 +95,48 @@
         "brand identity",
         "rebrand",
         "logo design",
+        "logo concepts",
         "visual identity"
       ],
       "coreSummary": "Project type: brand identity, as stated by the client."
     },
     {
+      "id": "content-strategy",
+      "label": "content & social media",
+      "keywords": [
+        "content strategist",
+        "content strategy",
+        "social media management",
+        "personal brand",
+        "instagram",
+        "youtube shorts"
+      ],
+      "coreSummary": "Project type: content & social media, as stated by the client."
+    },
+    {
       "id": "campaign",
-      "label": "marketing campaign",
+      "label": "performance marketing",
       "keywords": [
         "marketing campaign",
+        "performance marketing",
         "ad campaign",
+        "meta ads",
         "social media campaign",
         "product launch",
         "email campaign"
       ],
-      "coreSummary": "Project type: marketing campaign, as stated by the client."
+      "coreSummary": "Project type: performance marketing, as stated by the client."
+    },
+    {
+      "id": "copywriting",
+      "label": "copywriting & SEO",
+      "keywords": [
+        "sales copy",
+        "website copy",
+        "copywriting",
+        "product descriptions"
+      ],
+      "coreSummary": "Project type: copywriting & SEO, as stated by the client."
     }
   ],
   "vaguePhrases": [
@@ -128,6 +159,11 @@
       "phrase": "professional",
       "category": "scope",
       "question": "What does 'professional' look like for your brand? Any references?"
+    },
+    {
+      "phrase": "apple-like",
+      "category": "scope",
+      "question": "Which specific visual or interaction elements from Apple-style sites do you want to prioritize within budget?"
     },
     {
       "phrase": "make it pop",
@@ -188,6 +224,21 @@
       "phrase": "normal stuff",
       "category": "scope",
       "question": "Which specific standard pages or sections should be included?"
+    },
+    {
+      "phrase": "bring structure",
+      "category": "scope",
+      "question": "Which exact tasks are you handing off (strategy, scripting, editing, posting) versus keeping in-house?"
+    },
+    {
+      "phrase": "fresh ideas",
+      "category": "scope",
+      "question": "Could you share 2-3 creator accounts or formats whose content style you want to model?"
+    },
+    {
+      "phrase": "strategic approach",
+      "category": "goal",
+      "question": "What main growth metric matters most in the first 90 days (followers, reach, inbound leads, or sales)?"
     }
   ],
   "criticalMarkers": [
@@ -248,34 +299,144 @@
       "category": "timeline"
     }
   ],
+  "riskTriggers": [
+    {
+      "id": "unpaid-trial",
+      "category": "budget",
+      "severity": "critical",
+      "priority": 100,
+      "label": "Unpaid / spec trial request",
+      "patterns": [
+        "\\b(?:unpaid trial|paid or unpaid trial|free (?:trial|sample|prototype|test task)|spec work|token advance(?:\\s+is\\s+possible)?\\s+after)\\b"
+      ],
+      "question": "Rather than an unpaid trial prototype or sample deliverables, can we start with a paid discovery/milestone deposit once we align on portfolio fit?",
+      "checklistText": "Decline unpaid trial work; propose a paid kickoff milestone"
+    },
+    {
+      "id": "delayed-payment",
+      "category": "budget",
+      "severity": "critical",
+      "priority": 96,
+      "label": "Post-delivery / Net-45+ payment cycle",
+      "patterns": [
+        "\\b(?:net[-\\s]?(?:45|60|90)|after final delivery|upon final delivery|once everything goes live)\\b"
+      ],
+      "question": "Standard freelance terms require an upfront deposit (40-50%) with milestone sign-offs rather than Net-45/60 after final delivery—can your accounts team accommodate milestone payments?",
+      "checklistText": "Negotiate upfront deposit & milestone billing instead of Net-45/60"
+    },
+    {
+      "id": "all-inclusive-costs",
+      "category": "budget",
+      "severity": "critical",
+      "priority": 92,
+      "label": "All-inclusive third-party/infrastructure costs",
+      "patterns": [
+        "\\b(?:all[-\\s]?inclusive|including domain|including.{0,40}(?:hosting|ssl|whatsapp|api))\\b"
+      ],
+      "question": "Should recurring third-party costs (domain, cloud hosting, SSL, WhatsApp Business API, paid AI/design tools) be billed directly to your accounts outside the build fee?",
+      "checklistText": "Exclude recurring third-party subscriptions & API fees from fixed quote"
+    },
+    {
+      "id": "unlimited-revisions",
+      "category": "scope",
+      "severity": "critical",
+      "priority": 88,
+      "label": "Unlimited revisions / free post-launch tweaks",
+      "patterns": [
+        "\\b(?:unlimited revisions?|free post[-\\s]?launch|\\d+\\s+months? of free|minor feature tweaks|iterating until everyone|100% happy)\\b"
+      ],
+      "question": "Instead of unlimited revisions and extended free feature tweaks, can we agree on a fixed revision cap (e.g., 2 rounds per milestone) and clearly separate bug fixes from new features?",
+      "checklistText": "Set a fixed revision cap and define post-launch bug-fix boundaries"
+    },
+    {
+      "id": "multi-approver",
+      "category": "timeline",
+      "severity": "vague",
+      "priority": 82,
+      "label": "Multiple approvers / committee sign-off",
+      "patterns": [
+        "\\b(?:final sign[-\\s]?off happens only after|both our .{1,40} and our .{1,40} review|multiple approvers|leadership team|committee approval)\\b"
+      ],
+      "question": "With multiple stakeholders reviewing drafts, who will act as the single final decision-maker with a clear feedback turnaround window (e.g., 48 hours)?",
+      "checklistText": "Designate one single final decision-maker & feedback SLA"
+    },
+    {
+      "id": "missing-assets",
+      "category": "audience",
+      "severity": "vague",
+      "priority": 78,
+      "label": "Missing copy, brand assets, or large SKU catalog",
+      "patterns": [
+        "\\b(?:don['’]?t have written|no brand guidelines|no (?:website )?copy|random product photos|old coreldraw|whatsapp[-\\s]?forwarded|\\d{2,4}\\+?\\s*(?:products|skus))\\b"
+      ],
+      "question": "Since finalized copy, brand guidelines, and product catalog data aren't ready yet, should content/copywriting and branding be scoped separately before development starts?",
+      "checklistText": "Clarify content/copy ownership & asset handoff before build kickoff"
+    },
+    {
+      "id": "ai-prototype",
+      "category": "scope",
+      "severity": "vague",
+      "priority": 75,
+      "label": "Unverified AI/rough prototype expectations",
+      "patterns": [
+        "\\b(?:half the (?:ui|work|design|thinking) is already done|used (?:lovable|v0|bolt|chatgpt|ai)|just need to clean it up|make it production ready)\\b"
+      ],
+      "question": "Could you share the existing rough screens/AI prototype upfront so we can evaluate what is reusable versus what needs to be rebuilt for production?",
+      "checklistText": "Audit existing prototype/AI screens before quoting final build effort"
+    },
+    {
+      "id": "timezone-onsite",
+      "category": "timeline",
+      "severity": "vague",
+      "priority": 72,
+      "label": "Cross-timezone overlap or on-site travel",
+      "patterns": [
+        "\\b(?:(?:est|pst|gmt|cst|us)\\s*timezone|partial overlap|on[-\\s]?site (?:shoots?|visits?)|office visits?)\\b"
+      ],
+      "question": "How many hours per week are expected for cross-timezone calls, and will on-site shoot/office travel expenses be billed separately?",
+      "checklistText": "Confirm timezone meeting limits and separate travel/on-site billing"
+    },
+    {
+      "id": "ongoing-retainer",
+      "category": "timeline",
+      "severity": "vague",
+      "priority": 64,
+      "label": "Ongoing retainer / monthly cadence",
+      "patterns": [
+        "\\b(?:monthly retainer|ongoing social media|ongoing content|manage and grow|content strategist|every month)\\b"
+      ],
+      "question": "For ongoing monthly work, what exact deliverable count (e.g., Reels, creatives, reports per week/month) and handoff responsibilities should be locked into the retainer?",
+      "checklistText": "Define exact monthly deliverable counts & task handoff for retainer"
+    }
+  ],
   "patterns": {
     "deliverables": [
-      "\\b(homepage|home page|landing page|about page|contact form|checkout|dashboard|admin panel|onboarding screens?|wireframes?|mockups?|prototype|pitch deck|brand guidelines?|email sequence|product video|walkthrough video|blog|portfolio|booking system|payment integration|login|signup|authentication|api integration|seo setup|logo design|social media posts?|\\d+\\s+(?:pages?|screens?|revisions?|templates?|emails?|posts?))\\b"
+      "\\b(homepage|home page|landing page|about page|contact form|inquiry forms?|checkout|dashboard|admin panel|erp|inventory dashboard|dealer portal|b2b dealer portal|cost estimator|pincode delivery checker|gst billing|invoice generation|whatsapp(?: business)? api|onboarding screens?|wireframes?|mockups?|prototype|pitch deck|brand guidelines?|email sequence|product video|walkthrough video|blog|portfolio|booking system|payment integration|login|signup|authentication|role permissions|api integration|seo setup|on-page seo|logo design|logo concepts?|packaging box stickers|visiting cards|social media posts?|content calendar|reels|carousels|product descriptions|sales copy|performance analytics reports?|brainstorming|scripting|planning|analysing performance|\\d+\\s+(?:pages?|screens?|revisions?|templates?|emails?|posts?|reels|products|creatives|logo concepts?))\\b"
     ],
     "timelineConcrete": [
-      "\\b(\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|q[1-4]\\s*20\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,?\\s*20\\d{2})?|\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|\\d+(?:\\s*[-–]\\s*\\d+)?\\s+(?:hour|hours|hrs?|day|days|week|weeks|month|months)|by\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of [a-z]+))\\b"
+      "\\b(\\d{1,2}[/-]\\d{1,2}(?:[/-]\\d{2,4})?|q[1-4]\\s*20\\d{2}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,?\\s*20\\d{2})?|\\d{1,2}\\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*|\\d{1,2}(?:st|nd|rd|th)\\s+of\\s+(?:this|next)\\s+month|\\d+(?:\\s*(?:[-–]|to)\\s*\\d+)?\\s+(?:hour|hours|hrs?|day|days|week|weeks|month|months)|by\\s+(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|end of [a-z]+))\\b"
     ],
     "timelineUnclear": [
       "\\b(asap|as soon as possible|soon|quickly|whenever|dates?\\s+tbd|flexible timeline|no rush|urgent)\\b"
     ],
     "budgetConcrete": [
-      "(?:\\$|€|£|₹)\\s?\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*[-–to]+\\s*(?:\\$|€|£|₹)?\\s?\\d[\\d,]*(?:\\.\\d{1,2})?)?(?:\\s*(?:k|lakh|lakhs|crore|\\/hr|per hour|hourly))?",
+      "(?:\\$|€|£|₹)\\s?\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:[-–]|to)\\s*(?:\\$|€|£|₹)?\\s?\\d[\\d,]*(?:\\.\\d{1,2})?)?(?:\\s*(?:k|lakh|lakhs|crore|\\/hr|per hour|hourly))?",
       "\\b(?:rs\\.?|inr|usd|eur|gbp|rupees?|dollars?|bucks)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:-|–|to)\\s*(?:rs\\.?|inr|usd|eur|gbp|rupees?|dollars?|bucks)?\\s*\\d[\\d,]*(?:\\.\\d{1,2})?)?(?:\\s*(?:k|thousand|lakh|lakhs|crore|crores))?\\b",
       "\\b\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:k|thousand|lakh|lakhs|crore|crores))?(?:\\s*(?:-|–|to)\\s*\\d[\\d,]*(?:\\.\\d{1,2})?(?:\\s*(?:k|thousand|lakh|lakhs|crore|crores))?)?\\s*(?:rs\\.?|inr|usd|eur|gbp|rupees?|dollars?|bucks)\\b",
       "\\b(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakhs?|lacs?|crores?|million)(?:[\\s-]+(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakhs?|lacs?|crores?|million))*\\s+(?:rupees?|dollars?|bucks|inr|usd)\\b",
-      "\\b\\d+(?:\\s*[-–]\\s*\\d+)?\\s*(?:k|lakh|lakhs)\\b"
+      "\\b\\d+\\s*(?:k|lakh|lakhs)(?:\\s*(?:[-–]|to)\\s*\\d+\\s*(?:k|lakh|lakhs))?\\b"
     ],
     "budgetUnclear": [
-      "\\b(tight but good|tight budget|low budget|cheap|reasonable price|fair price|budget\\s+tbd|depends on scope|not sure about budget|flexible budget)\\b"
+      "\\b(tight but good|tight budget|low budget|cheap|reasonable price|fair price|budget\\s+tbd|depends on scope|not sure about budget|flexible budget|without charging crazy agency prices)\\b"
     ],
     "goalConcrete": [
-      "\\b(increase|boost|grow|improve|reduce|launch|redesign|convert|conversion|generate leads?|more bookings?|more sales|retention|signups?|downloads?|\\d+(?:\\.\\d+)?%)"
+      "\\b(increase|boost|grow|improve|reduce|launch|redesign|overhaul|convert|conversion|generate leads?|more bookings?|more sales|retention|signups?|downloads?|\\d+(?:\\.\\d+)?%)"
     ],
     "audienceConcrete": [
-      "\\b(b2b|b2c|founders?|product managers?|startups?|small business(?:es)?|students?|customers?|shoppers?|clients?|enterprise|gen z|millennials|local buyers?|teams? of \\d+(?:[-–]\\d+)?)\\b"
+      "\\b(b2b|b2c|d2c|founders?|product managers?|startups?|small business(?:es)?|students?|customers?|shoppers?|clients?|enterprise|gen z|millennials|local buyers?|nri buyers?|interior designers?|architects?|teams? of \\d+(?:[-–]\\d+)?)\\b"
     ],
     "brandAssets": [
-      "\\b(figma|brand guidelines?|existing logo|copy ready|wcag|accessibility|mobile[- ]first|responsive|shopify|wordpress|webflow|react|next\\.?js|out of scope|ios|android)\\b"
+      "\\b(figma|brand guidelines?|existing logo|copy ready|wcag|accessibility|mobile[- ]first|responsive|shopify|wordpress|webflow|wix|react|next\\.?js|out of scope|ios|android)\\b"
     ]
   },
   "techScope": {
@@ -300,29 +461,48 @@
       { "label": "Shopify", "category": "Platform", "layer": "platform", "keywords": ["shopify"] },
       { "label": "WordPress", "category": "Platform", "layer": "platform", "keywords": ["wordpress", "woocommerce"] },
       { "label": "Webflow", "category": "Platform", "layer": "platform", "keywords": ["webflow"] },
+      { "label": "Wix", "category": "Platform", "layer": "platform", "keywords": ["wix"] },
       { "label": "PostgreSQL / SQL", "category": "Database", "layer": "database", "keywords": ["postgresql", "postgres", "mysql", "sql"] },
       { "label": "MongoDB", "category": "Database", "layer": "database", "keywords": ["mongodb", "mongo"] },
       { "label": "Firebase", "category": "Backend / DB", "layer": "database", "keywords": ["firebase", "firestore"] },
       { "label": "Supabase", "category": "Backend / DB", "layer": "database", "keywords": ["supabase"] },
       { "label": "Stripe", "category": "Payments", "layer": "payments", "keywords": ["stripe"] },
       { "label": "Razorpay", "category": "Payments", "layer": "payments", "keywords": ["razorpay"] },
-      { "label": "PayPal", "category": "Payments", "layer": "payments", "keywords": ["paypal"] }
+      { "label": "UPI", "category": "Payments", "layer": "payments", "keywords": ["upi"] },
+      { "label": "PayPal", "category": "Payments", "layer": "payments", "keywords": ["paypal"] },
+      { "label": "WhatsApp API", "category": "Messaging", "layer": "integration", "keywords": ["whatsapp api", "whatsapp business api"] },
+      { "label": "Shiprocket / Porter", "category": "Logistics", "layer": "integration", "keywords": ["shiprocket", "porter"] }
     ],
     "impliedModules": [
       {
-        "name": "User Authentication & Roles",
+        "name": "User Authentication & Role-Based Access",
         "category": "Auth",
-        "triggers": ["login", "signup", "sign up", "authentication", "user accounts", "member area", "portal"]
+        "triggers": ["login", "log in", "signup", "sign up", "authentication", "role permissions", "user accounts", "member area", "dealer portal", "portal"]
       },
       {
-        "name": "Payment Gateway & Webhooks",
+        "name": "Payment Gateway, UPI & Webhooks",
         "category": "Payments",
-        "triggers": ["checkout", "payment integration", "payments", "subscription", "billing", "cart", "e-commerce", "ecommerce", "online store"]
+        "triggers": ["checkout", "payment integration", "payments", "subscription", "billing", "cart", "e-commerce", "ecommerce", "online store", "razorpay", "upi"]
       },
       {
-        "name": "Admin Panel & CRUD Management",
+        "name": "ERP, Inventory & Admin Dashboard",
         "category": "Backend",
-        "triggers": ["admin panel", "dashboard", "crm", "manage users", "inventory", "cms"]
+        "triggers": ["erp", "inventory dashboard", "admin panel", "dashboard", "crm", "manage users", "inventory", "cms"]
+      },
+      {
+        "name": "GST Billing & Automated PDF Invoicing",
+        "category": "Backend",
+        "triggers": ["gst billing", "pdf invoice", "invoice generation", "gst invoice"]
+      },
+      {
+        "name": "Logistics, Pincode & Messaging APIs",
+        "category": "Integration",
+        "triggers": ["pincode delivery", "shiprocket", "porter", "whatsapp api", "whatsapp business api", "api integration", "webhook"]
+      },
+      {
+        "name": "Interactive Estimator & 3D Media Viewer",
+        "category": "Frontend",
+        "triggers": ["cost estimator", "3d", "zoomable product gallery", "custom size"]
       },
       {
         "name": "Booking Calendar & Notifications",
@@ -330,14 +510,9 @@
         "triggers": ["booking system", "appointments", "scheduling", "calendar sync", "more bookings"]
       },
       {
-        "name": "Third-Party API Integration",
-        "category": "Integration",
-        "triggers": ["api integration", "webhook", "sync", "third-party", "crm integration"]
-      },
-      {
-        "name": "Lead Capture & Email Forms",
+        "name": "Lead Capture & Inquiry Forms",
         "category": "Frontend",
-        "triggers": ["contact form", "generate leads", "newsletter", "waitlist", "email sequence"]
+        "triggers": ["contact form", "inquiry forms", "generate leads", "newsletter", "waitlist", "email sequence"]
       },
       {
         "name": "Content & Blog CMS",
@@ -347,12 +522,12 @@
       {
         "name": "Technical SEO & Performance",
         "category": "Optimization",
-        "triggers": ["seo setup", "seo", "google ranking", "search traffic"]
+        "triggers": ["seo setup", "on-page seo", "seo", "google ranking", "search traffic"]
       },
       {
         "name": "Responsive & Accessible UI",
         "category": "Frontend",
-        "triggers": ["responsive", "mobile-first", "mobile first", "wcag", "accessibility"]
+        "triggers": ["responsive", "mobile-first", "mobile first", "wcag", "accessibility", "mobile phones"]
       }
     ],
     "stackRecommendations": {
