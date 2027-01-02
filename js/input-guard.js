@@ -159,6 +159,15 @@
       }
     }
 
+       function selectAllBriefText() {
+      if (!textarea.value) return;
+      textarea.focus();
+      textarea.select();
+      if (typeof textarea.setSelectionRange === "function") {
+        textarea.setSelectionRange(0, textarea.value.length);
+      }
+    }
+
     function loadExampleBrief(preferredLabel) {
       const sampleBtn = Array.from(document.querySelectorAll("button")).find(
         (btn) => btn.textContent.trim().toLowerCase() === preferredLabel.toLowerCase()
@@ -170,8 +179,17 @@
         textarea.dispatchEvent(new Event("input", { bubbles: true }));
         textarea.dispatchEvent(new Event("change", { bubbles: true }));
       }
-      textarea.focus();
-      setTimeout(evaluate, 50);
+
+      // Pehle workspace visible karein, phir poora text blue select karein
+      evaluate();
+      requestAnimationFrame(() => {
+        evaluate();
+        selectAllBriefText();
+      });
+      setTimeout(() => {
+        evaluate();
+        selectAllBriefText();
+      }, 100);
     }
 
     function clearInput() {
